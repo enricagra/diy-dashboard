@@ -1,0 +1,18 @@
+[Unit]
+Description=callies-dash Homelab Dashboard (Gunicorn)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=exec
+User=root
+Group=root
+WorkingDirectory=/opt/callies-dash
+EnvironmentFile=-/opt/callies-dash/.env
+ExecStart=/opt/callies-dash/venv/bin/gunicorn -w 2 -b 127.0.0.1:5000 --timeout 15 app:app
+ExecReload=/bin/kill -s HUP $MAINPID
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

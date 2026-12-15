@@ -1,0 +1,3841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Callie's Servers — Homelab Dashboard</title>
+  <style>
+    :root {
+      --bg: #141110;
+      --surface: #1d1816;
+      --surface-2: #26201d;
+      --border: #3a302b;
+      --text: #f3ece6;
+      --muted: #b5a69c;
+      --accent: #d49b6a;
+      --accent-soft: rgba(212, 155, 106, 0.14);
+      --ok: #58b382;
+      --err: #d96b6b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.4rem;
+      color: var(--accent);
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    input, select, button {
+      font: inherit;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+    }
+
+    input:focus, select:focus {
+      outline: 1px solid var(--accent);
+      border-color: var(--accent);
+    }
+
+    button {
+      cursor: pointer;
+      background: var(--surface-2);
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #16110e;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .telemetry {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .tel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .tel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .dot-ok { color: var(--ok); font-weight: 600; }
+    .dot-off { color: var(--err); font-weight: 600; }
+
+    .tel-val {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .tel-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .pill.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .section {
+      margin-bottom: 24px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      font-size: 1rem;
+      color: var(--accent);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card-top {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .icon-box {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .icon-box img {
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 0.98rem;
+    }
+
+    .card-title a {
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .card-title a:hover {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    .meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .desc {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 0.78rem;
+      border-radius: 7px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      place-items: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: grid;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .form-row {
+      display: grid;
+      gap: 4px;
+    }
+
+    .form-row label {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    canvas {
+      width: 100%;
+      height: 220px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: var(--surface-2);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 60;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  /* BTN_SM_CONTRAST_FIX */
+article.card .actions a.btn-sm[href^="http"] {
+  color: #38bdf8 !important;
+  border-color: rgba(56, 189, 248, 0.38) !important;
+  background: rgba(15, 23, 42, 0.9) !important;
+  font-weight: 600 !important;
+}
+article.card .actions a.btn-sm[href^="http"]:hover {
+  color: #e0f2fe !important;
+  border-color: #38bdf8 !important;
+  background: rgba(14, 165, 233, 0.22) !important;
+}
+article.card .actions a.btn-sm[href^="ssh://"] {
+  color: #34d399 !important;
+  border-color: rgba(52, 211, 153, 0.35) !important;
+  background: rgba(15, 23, 42, 0.9) !important;
+  font-weight: 600 !important;
+}
+article.card .actions a.btn-sm[href^="ssh://"]:hover {
+  color: #d1fae5 !important;
+  border-color: #34d399 !important;
+  background: rgba(16, 185, 129, 0.2) !important;
+}
+article.card .actions button.btn-sm {
+  color: #f1f5f9 !important;
+  border-color: rgba(148, 163, 184, 0.3) !important;
+  background: rgba(15, 23, 42, 0.9) !important;
+}
+article.card .actions button.btn-sm:hover {
+  border-color: #94a3b8 !important;
+  background: rgba(30, 41, 59, 0.95) !important;
+}
+
+body, button, input, select, textarea {
+  font-family: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+}
+
+.meta, .tel-val, .noc-clock, .noc-stat-chip, code, pre, [class*="ip"], [class*="latency"] {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+}
+
+#dashInteractiveBar button[data-sfilter] {
+  background: #0f172a !important;
+  color: #cbd5e1 !important;
+  border: 1px solid #1e293b !important;
+  font-weight: 500 !important;
+}
+
+#dashInteractiveBar button[data-sfilter]:hover {
+  border-color: #38bdf8 !important;
+  color: #f8fafc !important;
+}
+
+#dashInteractiveBar button[data-sfilter][style*="#f59e0b"],
+#dashInteractiveBar button[data-sfilter][style*="#2b2019"] {
+  background: rgba(14, 165, 233, 0.16) !important;
+  border-color: #38bdf8 !important;
+  color: #38bdf8 !important;
+  font-weight: 600 !important;
+}
+
+#dashAutoSyncSel {
+  background: #0f172a !important;
+  color: #e2e8f0 !important;
+  border: 1px solid #1e293b !important;
+}
+
+#dashLastSyncLbl {
+  color: #64748b !important;
+}
+
+article.card .card-title,
+article.card .card-title a {
+  color: #f1f5f9 !important;
+  text-decoration: none;
+}
+article.card .card-title a:hover {
+  color: #38bdf8 !important;
+}
+article.card .desc {
+  color: #94a3b8 !important;
+}
+article.card .meta {
+  color: #64748b !important;
+}
+
+.brand h1 {
+  color: #f8fafc !important;
+  letter-spacing: -0.02em;
+}
+.brand p {
+  color: #94a3b8 !important;
+}
+
+#searchInput,
+input[type="search"] {
+  background: #0f172a !important;
+  color: #f1f5f9 !important;
+  border: 1px solid #1e293b !important;
+}
+#searchInput::placeholder,
+input[type="search"]::placeholder {
+  color: #64748b !important;
+}
+#searchInput:focus,
+input[type="search"]:focus {
+  border-color: #38bdf8 !important;
+  outline: none;
+}
+
+.controls button:not(.primary),
+#refreshTelBtn,
+#zbxSepOpenBtn {
+  background: #0f172a !important;
+  color: #e2e8f0 !important;
+  border: 1px solid #1e293b !important;
+}
+.controls button:not(.primary):hover,
+#refreshTelBtn:hover {
+  border-color: #38bdf8 !important;
+  color: #ffffff !important;
+}
+
+.tel-card {
+  background: #0f172a !important;
+  border: 1px solid #1e293b !important;
+}
+.tel-head {
+  color: #e2e8f0 !important;
+}
+.tel-head span:first-child {
+  color: #f1f5f9 !important;
+  font-weight: 600;
+}
+.tel-val {
+  color: #f8fafc !important;
+}
+.tel-sub {
+  color: #94a3b8 !important;
+}
+
+#dashInteractiveBar,
+#dashInteractiveBar span,
+#dashInteractiveBar label {
+  color: #94a3b8 !important;
+}
+
+#dashInteractiveBar button[data-sfilter] {
+  background: #0f172a !important;
+  color: #cbd5e1 !important;
+  border: 1px solid #1e293b !important;
+  font-weight: 500 !important;
+}
+
+#dashInteractiveBar button[data-sfilter]:hover {
+  background: #172554 !important;
+  color: #f8fafc !important;
+  border-color: #38bdf8 !important;
+}
+
+#dashInteractiveBar button[data-sfilter][style*="rgb(251, 191, 36)"],
+#dashInteractiveBar button[data-sfilter][style*="#fbbf24"],
+#dashInteractiveBar button[data-sfilter][style*="rgb(245, 158, 11)"],
+#dashInteractiveBar button[data-sfilter][style*="#f59e0b"] {
+  background: rgba(56, 189, 248, 0.16) !important;
+  color: #38bdf8 !important;
+  border-color: #38bdf8 !important;
+  font-weight: 600 !important;
+}
+
+.noc-section-tag {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #64748b !important;
+  margin: 18px 0 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+#nocBottomStrip {
+  position: sticky;
+  bottom: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 8px 16px;
+  margin-top: 24px;
+  background: rgba(9, 13, 22, 0.94);
+  backdrop-filter: blur(8px);
+  border-top: 1px solid #1e293b;
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+#nocBottomStrip .noc-mono {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+}
+
+#nocBottomStatus.ok {
+  color: #34d399;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+#nocBottomStatus.warn {
+  color: #f87171;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+#nocSeriesFilterBar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 8px 0 10px;
+}
+#nocSeriesGroupSelect,
+#nocSeriesSearchInput {
+  background: #0f172a;
+  color: #e2e8f0;
+  border: 1px solid #1e293b;
+  border-radius: 6px;
+  padding: 5px 9px;
+  font-size: 12px;
+}
+#nocSeriesSearchInput {
+  min-width: 170px;
+  flex: 1;
+}
+#nocSeriesGroupSelect:focus,
+#nocSeriesSearchInput:focus {
+  outline: none;
+  border-color: #38bdf8;
+}
+#nocSeriesFocusBtn {
+  background: #0f172a;
+  color: #38bdf8;
+  border: 1px solid #1e293b;
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+#nocSeriesFocusBtn.active {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: #38bdf8;
+  font-weight: 600;
+}
+.noc-series-hidden {
+  display: none !important;
+}
+
+.noc-host-jump-wrap,
+.noc-host-filter-wrap,
+.noc-host-click-bar,
+#nocSeriesFilterBar {
+  display: none !important;
+}
+.noc-zbx-card-even {
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100% !important;
+}
+.noc-zbx-series-scroll {
+  max-height: 240px;
+  overflow-y: auto;
+  padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: #334155 #0f172a;
+}
+.noc-zbx-series-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.noc-zbx-series-scroll::-webkit-scrollbar-track {
+  background: #0f172a;
+  border-radius: 4px;
+}
+.noc-zbx-series-scroll::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 4px;
+}
+.noc-series-row-btn {
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+.noc-series-row-btn:hover {
+  background: rgba(56, 189, 248, 0.08) !important;
+}
+.noc-series-selected {
+  background: rgba(56, 189, 248, 0.16) !important;
+  box-shadow: inset 3px 0 0 #38bdf8;
+}
+.noc-series-unselected-when-filtering {
+  opacity: 0.45;
+}
+.noc-col-min-hidden {
+  display: none !important;
+}
+.noc-series-reset-link {
+  display: inline-block;
+  margin-left: 8px;
+  font-size: 11px;
+  color: #38bdf8;
+  cursor: pointer;
+  text-decoration: underline;
+  font-weight: 500;
+}
+.noc-graph-stage {
+  position: relative;
+}
+.noc-graph-mask-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: none;
+  background: #0b1220;
+  border-radius: 8px;
+  z-index: 5;
+}
+</style>
+
+<script>window.IS_ADMIN = {{ 'true' if session.get('is_admin') else 'false' }};</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+.noc-ip-masked {
+  display: none !important;
+}
+.noc-alias-badge {
+  font-size: 11px;
+  color: #64748b;
+  letter-spacing: 0.02em;
+}
+</style>
+
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">
+        <h1>Callie's Servers</h1>
+        <p>Homelab Command Directory • Web UI, SSH, Telemetry & Zabbix Graph</p>
+      </div>
+      <div class="controls">
+        <input id="searchInput" type="search" placeholder="Search server, IP, service..." />
+        {% if session.is_admin %}<button class="primary" id="addBtn">+ Add Server</button>{% endif %}
+        <button id="refreshTelBtn">Refresh Telemetry</button>
+
+    {% if session.is_admin %}
+      <a href="/logout" style="background:#dc2626; color:#fff; padding:0.5rem 0.8rem; border-radius:4px; text-decoration:none; font-weight:bold; font-size:0.85rem;">Admin Logout</a>
+    {% else %}
+      <a href="/login" style="background:#334155; color:#38bdf8; padding:0.5rem 0.8rem; border-radius:4px; text-decoration:none; font-weight:bold; font-size:0.85rem;">Admin Login</a>
+    {% endif %}
+    
+      </div>
+    </div>
+
+    <div class="telemetry" id="telemetryGrid"></div>
+    <div class="filters" id="sectionFilters"></div>
+    <div id="sectionsContainer"></div>
+  </div>
+
+  <!-- CRUD Modal -->
+  <div class="modal-backdrop" id="crudModal">
+    <div class="modal">
+      <h3 id="modalTitle" style="margin:0;color:var(--accent)">Add Server</h3>
+      <form id="serverForm" class="form-grid">
+        <input type="hidden" id="editId" />
+        <div class="form-row">
+          <label>Title *</label>
+          <input id="fTitle" required placeholder="e.g. Proxmox 1st Node" />
+        </div>
+        <div class="form-row">
+          <label>Section *</label>
+          <select id="fSection"></select>
+        </div>
+        <div class="form-row">
+          <label>IP / Host</label>
+          <input id="fIp" placeholder="e.g. 192.0.2.2:8006" />
+        </div>
+        <div class="form-row">
+          <label>Web URL</label>
+          <input id="fUrl" placeholder="e.g. https://192.0.2.2:8006" />
+        </div>
+        <div class="form-row">
+          <label>SSH Target (ssh://user@host)</label>
+          <input id="fSsh" placeholder="e.g. root@192.0.2.2" />
+        </div>
+        <div class="form-row">
+          <label>Official Icon Slug or URL</label>
+          <input id="fIcon" placeholder="e.g. proxmox or https://..." />
+        </div>
+        <div class="form-row">
+          <label>Description</label>
+          <input id="fDesc" placeholder="Role, specs, or notes" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="cancelModalBtn">Cancel</button>
+          <button type="submit" class="primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Zabbix Graph Modal -->
+  <div class="modal-backdrop" id="graphModal">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3 id="graphTitle" style="margin:0;color:var(--accent)">Zabbix Metric Graph</h3>
+        <button id="closeGraphBtn">Close</button>
+      </div>
+      <p id="graphMeta" class="meta" style="margin:6px 0 10px"></p>
+      <canvas id="zabbixCanvas" width="480" height="220"></canvas>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const ICON_BASE = "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/svg/";
+
+    const SECTIONS = [
+      { id: "network", name: "Network Infrastructure", badge: "NET" },
+      { id: "proxmox", name: "Proxmox Nodes", badge: "PVE" },
+      { id: "dns", name: "AdGuard Home & Proxy", badge: "DNS" },
+      { id: "storage", name: "Storage & Containers (OMV)", badge: "OMV" },
+      { id: "ai", name: "Automation & AI Workloads", badge: "AI" },
+      { id: "security", name: "Security & Antivirus", badge: "SEC" },
+      { id: "monitoring", name: "Remote Management & Monitoring", badge: "MON" }
+    ];
+
+    let items = [];
+    window.items = items;
+    let activeSection = "all";
+    let searchQuery = "";
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 1800);
+    }
+
+    function resolveIcon(iconVal) {
+      if (!iconVal) return "";
+      if (iconVal.startsWith("http://") || iconVal.startsWith("https://")) return iconVal;
+      return `${ICON_BASE}${iconVal.replace(/\.svg$/i, "")}.svg`;
+    }
+
+    async function loadServices() {
+      const res = await fetch("/api/services");
+      const data = await res.json();
+      items = Array.isArray(data.items) ? data.items : [];
+      render();
+    }
+
+    async function loadTelemetry() {
+      try {
+        const res = await fetch("/api/telemetry");
+        const data = await res.json();
+        const entries = [
+          { name: "Proxmox", info: data.proxmox },
+          { name: "AdGuard Home", info: data.adguard },
+          { name: "RaptorCache", info: data.raptorcache },
+          { name: "MikroTik", info: data.mikrotik }
+        ];
+        document.getElementById("telemetryGrid").innerHTML = entries.map(e => {
+          const online = Boolean(e.info && e.info.online);
+          const ms = e.info && e.info.latency_ms != null ? `${e.info.latency_ms} ms` : "no response";
+          return `
+            <div class="tel-card">
+              <div class="tel-head">
+                <span>${e.name}</span>
+                <span class="${online ? "dot-ok" : "dot-off"}">${online ? "ONLINE" : "OFFLINE"}</span>
+              </div>
+              <div class="tel-val">${online ? ms : "Offline"}</div>
+              <div class="tel-sub">Backend probe via /api/telemetry</div>
+            </div>
+          `;
+        }).join("");
+      } catch (_) {
+        showToast("Telemetry fetch failed");
+      }
+    }
+
+    function renderFilters() {
+      const pills = [`<button class="pill ${activeSection === "all" ? "active" : ""}" data-sec="all">All</button>`];
+      for (const s of SECTIONS) {
+        pills.push(`<button class="pill ${activeSection === s.id ? "active" : ""}" data-sec="${s.id}">${s.name}</button>`);
+      }
+      const filterEl = document.getElementById("sectionFilters");
+      filterEl.innerHTML = pills.join("");
+      filterEl.querySelectorAll("button").forEach(btn => {
+        btn.onclick = () => {
+          activeSection = btn.dataset.sec;
+          render();
+        };
+      });
+    }
+
+    function render() {
+      renderFilters();
+      const q = searchQuery.trim().toLowerCase();
+      const container = document.getElementById("sectionsContainer");
+
+      const visibleSections = SECTIONS.filter(s => activeSection === "all" || s.id === activeSection);
+      const html = visibleSections.map(sec => {
+        window.__CALLIES_ITEMS__ = items;
+        const secItems = items.filter(it => {
+          if (it.section !== sec.id) return false;
+          if (!q) return true;
+          return [it.title, it.domain, it.ip, it.desc, sec.name].some(v => (v || "").toLowerCase().includes(q));
+        });
+        if (!secItems.length) return "";
+
+        return `
+          <section class="section">
+            <div class="section-head">
+              <h2 class="section-title">${sec.name} <span class="meta">(${secItems.length})</span></h2>
+            </div>
+            <div class="grid">
+              ${secItems.map(it => {
+                const iconUrl = resolveIcon(it.icon);
+                const sshHref = it.ssh ? `ssh://${it.ssh}` : "";
+                return `
+                  <article class="card">
+                    <div class="card-top">
+                      <div class="icon-box">
+                        ${iconUrl ? `<img src="${iconUrl}" alt="${it.title}" onerror="this.remove();this.parentElement.textContent='${sec.badge}';" />` : sec.badge}
+                      </div>
+                      <div style="flex:1;min-width:0;">
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                          <h3 class="card-title" style="margin:0;">
+                            ${it.url ? `<a href="${it.url}" target="_blank" rel="noopener">${it.title}</a>` : it.title}
+                          </h3>
+                          <span class="svc-live-badge" data-svc-id="${it.id || ""}" style="display:none !important;font-size:11px;padding:2px 7px;border-radius:999px;border:1px solid #334155;color:#94a3b8;white-space:nowrap;"></span>
+                        </div>
+                        <div class="meta">${it.domain || it.ip || "No IP set"}</div>
+                      </div>
+                    </div>
+                    <p class="desc">${it.desc || ""}</p>
+                    <div class="actions">
+                      ${it.url ? `<a class="btn-sm" href="${it.url}" target="_blank" rel="noopener">Web UI</a>` : ""}
+                      ${sshHref ? `<a class="btn-sm" href="${sshHref}">SSH</a>` : ""}
+                      ${(it.zabbix_itemid || (Array.isArray(it.zabbix_itemids) && it.zabbix_itemids.length) || (it.zabbix_interfaces && Object.keys(it.zabbix_interfaces).length)) ? `` : ""}
+<button class="btn-sm" onclick="copyText('${it.url || it.ssh || it.ip || it.title}')">Copy</button>
+                      ${window.IS_ADMIN ? `<button class="btn-sm" onclick="openEdit('${it.id}')">Edit</button>` : ''}
+                      ${window.IS_ADMIN ? `<button class="btn-sm" onclick="deleteItem('${it.id}')">Delete</button>` : ''}
+                    </div>
+                  </article>
+                `;
+              }).join("")}
+            </div>
+          </section>
+        `;
+      }).join("");
+
+      container.innerHTML = html || `<p class="meta">Walang tumugmang server sa filter o search mo.</p>`;
+    }
+
+    function copyText(text) {
+      navigator.clipboard?.writeText(text);
+      showToast(`Copied: ${text}`);
+    }
+
+    function populateSectionSelect(selectedId = "network") {
+      const sel = document.getElementById("fSection");
+      sel.innerHTML = SECTIONS.map(s => `<option value="${s.id}" ${s.id === selectedId ? "selected" : ""}>${s.name}</option>`).join("");
+    }
+
+    function openAdd() {
+      document.getElementById("modalTitle").textContent = "Add Server";
+      document.getElementById("editId").value = "";
+      document.getElementById("serverForm").reset();
+      populateSectionSelect(activeSection !== "all" ? activeSection : "network");
+      document.getElementById("crudModal").classList.add("open");
+    }
+
+    function openEdit(id) {
+      const it = items.find(x => x.id === id);
+      if (!it) return;
+      document.getElementById("modalTitle").textContent = "Edit Server";
+      document.getElementById("editId").value = it.id;
+      populateSectionSelect(it.section);
+      document.getElementById("fTitle").value = it.title || "";
+      document.getElementById("fIp").value = it.ip || "";
+      document.getElementById("fUrl").value = it.url || "";
+      document.getElementById("fSsh").value = it.ssh || "";
+      document.getElementById("fIcon").value = it.icon || "";
+      document.getElementById("fDesc").value = it.desc || "";
+      document.getElementById("crudModal").classList.add("open");
+    }
+
+    async function deleteItem(id) {
+      const res = await fetch(`/api/services/${encodeURIComponent(id)}`, { method: "DELETE" });
+      if (res.ok) {
+        items = items.filter(x => x.id !== id);
+        render();
+        showToast("Server deleted");
+      } else {
+        showToast("Delete failed");
+      }
+    }
+
+    document.getElementById("serverForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const idVal = document.getElementById("editId").value;
+      const payload = {
+        section: document.getElementById("fSection").value,
+        title: document.getElementById("fTitle").value.trim(),
+        ip: document.getElementById("fIp").value.trim(),
+        url: document.getElementById("fUrl").value.trim(),
+        ssh: document.getElementById("fSsh").value.trim(),
+        icon: document.getElementById("fIcon").value.trim(),
+        desc: document.getElementById("fDesc").value.trim()
+      };
+
+      const endpoint = idVal ? `/api/services/${encodeURIComponent(idVal)}` : "/api/services";
+      const method = idVal ? "PUT" : "POST";
+      const res = await fetch(endpoint, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      if (res.ok) {
+        await loadServices();
+        document.getElementById("crudModal").classList.remove("open");
+        showToast(idVal ? "Server updated" : "Server added");
+      } else {
+        showToast("Save failed");
+      }
+    };
+
+async function openGraph(id, selectedIface = "", selectedHours = 6) {
+      const it = items.find(x => x.id === id);
+      if (!it) return;
+      const hrs = Number(selectedHours) || 6;
+      document.getElementById("graphTitle").textContent = `${it.title} — Trend`;
+      document.getElementById("graphMeta").textContent = `Host: ${it.ip || "local"} • Loading Zabbix...`;
+      document.getElementById("graphModal").classList.add("open");
+
+      const canvas = document.getElementById("zabbixCanvas");
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      let ifaceBar = document.getElementById("zbxIfaceBar");
+      if (!ifaceBar) {
+        ifaceBar = document.createElement("div");
+        ifaceBar.id = "zbxIfaceBar";
+        ifaceBar.style.margin = "8px 0";
+        ifaceBar.style.display = "flex";
+        ifaceBar.style.alignItems = "center";
+        ifaceBar.style.gap = "8px";
+        canvas.parentElement.insertBefore(ifaceBar, canvas);
+      }
+
+      let legendBox = document.getElementById("zbxSeriesLegend");
+      if (!legendBox) {
+        legendBox = document.createElement("div");
+        legendBox.id = "zbxSeriesLegend";
+        legendBox.style.marginTop = "10px";
+        legendBox.style.fontSize = "12px";
+        canvas.parentElement.appendChild(legendBox);
+      }
+      legendBox.innerHTML = "";
+
+      const ifaceLabels = {
+        ether1: "ether1 (WAN)",
+        ether2: "ether2 (SERVERS)",
+        ether3: "ether3 (LAN)",
+        ether4: "ether4 (NAS)",
+        ether5: "ether5 (AI)",
+      };
+
+      const fmtRate = (val, units) => {
+        const n = Number(val);
+        if (!Number.isFinite(n)) return "-";
+        if (units === "bps") {
+          if (Math.abs(n) >= 1e9) return `${(n / 1e9).toFixed(2)} Gbps`;
+          if (Math.abs(n) >= 1e6) return `${(n / 1e6).toFixed(2)} Mbps`;
+          if (Math.abs(n) >= 1e3) return `${(n / 1e3).toFixed(2)} Kbps`;
+          return `${n.toFixed(0)} bps`;
+        }
+        if (Number.isInteger(n)) return String(n);
+        if (Math.abs(n) > 0 && Math.abs(n) < 0.01) return n.toFixed(4);
+        return n.toFixed(2);
+      };
+
+      const fmtTime = (ts) => {
+        if (!ts) return "";
+        const d = new Date(Number(ts) * 1000);
+        return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      };
+
+      let payload = null;
+      try {
+        const ifaceParam = selectedIface ? `&iface=${encodeURIComponent(selectedIface)}` : "";
+        const res = await fetch(`/api/zabbix/graph?id=${encodeURIComponent(it.id)}&hours=${hrs}${ifaceParam}`);
+        payload = await res.json();
+        document.getElementById("graphMeta").textContent = `Host: ${it.ip || "local"} • Source: ${payload.source || "none"}`;
+      } catch (_) {
+        document.getElementById("graphMeta").textContent = `Host: ${it.ip || "local"} • Source: none`;
+      }
+
+      const ifaces = Array.isArray(payload && payload.interfaces) ? payload.interfaces : [];
+      const currentIface = (payload && payload.iface) || selectedIface || "";
+      const ifaceSelectHtml = ifaces.length
+        ? `<label for="zbxIfaceSelect" style="font-size:12px;color:#94a3b8;">Interface:</label>
+           <select id="zbxIfaceSelect" style="padding:4px 8px;border-radius:6px;background:#1e293b;color:#f8fafc;border:1px solid #475569;font-size:12px;">
+             ${ifaces.map(k => `<option value="${k}" ${k === currentIface ? "selected" : ""}>${ifaceLabels[k] || k}</option>`).join("")}
+           </select>`
+        : "";
+      const rangeSelectHtml = `<label for="zbxRangeSelect" style="font-size:12px;color:#94a3b8;margin-left:auto;">Window:</label>
+        <select id="zbxRangeSelect" style="padding:4px 8px;border-radius:6px;background:#1e293b;color:#f8fafc;border:1px solid #475569;font-size:12px;">
+          <option value="6" ${hrs === 6 ? "selected" : ""}>Last 6h</option>
+          <option value="24" ${hrs === 24 ? "selected" : ""}>Last 24h</option>
+          <option value="168" ${hrs === 168 ? "selected" : ""}>Last 7d</option>
+        </select>`;
+      ifaceBar.innerHTML = ifaceSelectHtml + rangeSelectHtml;
+      const sel = document.getElementById("zbxIfaceSelect");
+      if (sel) sel.onchange = () => openGraph(id, sel.value, hrs);
+      const rsel = document.getElementById("zbxRangeSelect");
+      if (rsel) rsel.onchange = () => openGraph(id, currentIface, Number(rsel.value));
+
+      const seriesList = (payload && Array.isArray(payload.series_list))
+        ? payload.series_list.filter(s => Array.isArray(s.points) && s.points.length > 0)
+        : [];
+
+      if (!seriesList.length) {
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "13px sans-serif";
+        ctx.fillText("Walang Zabbix data para sa napiling item/window.", 20, 40);
+        return;
+      }
+
+      const w = canvas.width;
+      const h = canvas.height;
+      const padL = 58, padR = 16, padT = 16, padB = 26;
+      const plotW = Math.max(10, w - padL - padR);
+      const plotH = Math.max(10, h - padT - padB);
+
+      const palette = ["#22c55e", "#ef4444", "#38bdf8", "#f59e0b", "#ec4899", "#a855f7"];
+      const bpsSeries = seriesList.filter(s => s.units === "bps");
+      const activePlotSeries = bpsSeries.length ? bpsSeries : seriesList;
+
+      let allVals = [];
+      activePlotSeries.forEach(s => {
+        s.points.forEach(p => {
+          const nv = Number(p.value);
+          if (Number.isFinite(nv)) allVals.push(nv);
+        });
+      });
+      if (!allVals.length) allVals = [0, 1];
+      const maxVal = Math.max(...allVals);
+      const minVal = Math.min(...allVals, 0);
+      const span = (maxVal - minVal) || 1;
+
+      ctx.strokeStyle = "rgba(148,163,184,0.22)";
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = padT + (plotH * i) / 4;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(w - padR, y);
+        ctx.stroke();
+        const tickVal = maxVal - (span * i) / 4;
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "11px sans-serif";
+        ctx.fillText(fmtRate(tickVal, (activePlotSeries[0] && activePlotSeries[0].units) || ""), 4, y + 4);
+      }
+
+      activePlotSeries.forEach((s, idx) => {
+        const pts = s.points;
+        const col = s.color || palette[idx % palette.length];
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        pts.forEach((p, i) => {
+          const x = padL + (pts.length === 1 ? 0 : (i / (pts.length - 1)) * plotW);
+          const y = padT + plotH - ((Number(p.value) - minVal) / span) * plotH;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        if (idx === 0 && pts.length > 1) {
+          ctx.fillStyle = "#94a3b8";
+          ctx.fillText(fmtTime(pts[0].ts), padL, h - 6);
+          ctx.fillText(fmtTime(pts[Math.floor(pts.length / 2)].ts), padL + plotW * 0.45, h - 6);
+          ctx.fillText(fmtTime(pts[pts.length - 1].ts), w - padR - 36, h - 6);
+        }
+      });
+
+      const rowsHtml = seriesList.map((s, idx) => {
+        const col = s.color || palette[idx % palette.length];
+        const vals = s.points.map(p => Number(p.value)).filter(Number.isFinite);
+        const lastVal = s.last !== undefined && s.last !== null ? s.last : (vals.length ? vals[vals.length - 1] : null);
+        const minStat = s.min !== undefined && s.min !== null ? s.min : (vals.length ? Math.min(...vals) : null);
+        return `<tr>
+          <td style="padding:3px 6px;"><span style="display:inline-block;width:9px;height:9px;background:${col};margin-right:6px;"></span>${s.label}</td>
+          <td style="padding:3px 6px;text-align:right;font-variant-numeric:tabular-nums;">${fmtRate(lastVal, s.units)}</td>
+          <td style="padding:3px 6px;text-align:right;font-variant-numeric:tabular-nums;">${fmtRate(minStat, s.units)}</td>
+        </tr>`;
+      }).join("");
+
+      legendBox.innerHTML = `<table style="width:100%;border-collapse:collapse;">
+        <thead><tr style="color:#94a3b8;border-bottom:1px solid rgba(148,163,184,0.2);">
+          <th style="text-align:left;padding:3px 6px;">Series</th>
+          <th style="text-align:right;padding:3px 6px;">last</th>
+          <th style="text-align:right;padding:3px 6px;">min</th>
+        </tr></thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>`;
+    }
+
+    const _addBtn = document.getElementById("addBtn"); if (_addBtn) _addBtn.onclick = openAdd;
+    document.getElementById("cancelModalBtn").onclick = () => document.getElementById("crudModal").classList.remove("open");
+    document.getElementById("closeGraphBtn").onclick = () => document.getElementById("graphModal").classList.remove("open");
+    document.getElementById("searchInput").oninput = (e) => { searchQuery = e.target.value; render(); };
+    document.getElementById("refreshTelBtn").onclick = () => { loadTelemetry(); showToast("Refreshing telemetry..."); };
+
+    loadServices();
+    loadTelemetry();
+
+    
+    function fmtZbxVal(val, units) {
+      const n = Number(val);
+      if (!Number.isFinite(n)) return "-";
+      if (units === "bps") {
+        if (Math.abs(n) >= 1e9) return `${(n / 1e9).toFixed(2)} Gbps`;
+        if (Math.abs(n) >= 1e6) return `${(n / 1e6).toFixed(2)} Mbps`;
+        if (Math.abs(n) >= 1e3) return `${(n / 1e3).toFixed(2)} Kbps`;
+        return `${n.toFixed(0)} bps`;
+      }
+      if (Number.isInteger(n)) return String(n);
+      if (Math.abs(n) > 0 && Math.abs(n) < 0.01) return n.toFixed(4);
+      return n.toFixed(2);
+    }
+
+    function drawZbxGridChart(canvas, seriesList) {
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const bps = seriesList.filter(s => s.units === "bps");
+      const plotSeries = bps.length ? bps : seriesList;
+      let vals = [];
+      plotSeries.forEach(s => (s.points || []).forEach(p => {
+        const nv = Number(p.value);
+        if (Number.isFinite(nv)) vals.push(nv);
+      }));
+      if (!vals.length) vals = [0, 1];
+
+      const maxV = Math.max(...vals);
+      const minV = Math.min(...vals, 0);
+      const span = (maxV - minV) || 1;
+      const padL = 56, padR = 10, padT = 10, padB = 16;
+      const plotW = Math.max(10, w - padL - padR);
+      const plotH = Math.max(10, h - padT - padB);
+      const palette = ["#22c55e", "#ef4444", "#38bdf8", "#f59e0b", "#ec4899", "#a855f7"];
+
+      ctx.strokeStyle = "rgba(148,163,184,0.2)";
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 3; i++) {
+        const y = padT + (plotH * i) / 3;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(w - padR, y);
+        ctx.stroke();
+        const tv = maxV - (span * i) / 3;
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "10px sans-serif";
+        ctx.fillText(fmtZbxVal(tv, (plotSeries[0] && plotSeries[0].units) || ""), 2, y + 3);
+      }
+
+      plotSeries.forEach((s, idx) => {
+        const pts = s.points || [];
+        if (!pts.length) return;
+        ctx.strokeStyle = s.color || palette[idx % palette.length];
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        pts.forEach((p, i) => {
+          const x = padL + (pts.length === 1 ? 0 : (i / (pts.length - 1)) * plotW);
+          const y = padT + plotH - ((Number(p.value) - minV) / span) * plotH;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      });
+    }
+
+    async function loadZabbixPanel() {
+      const grid = document.getElementById("zbxPanelGrid");
+      const statusEl = document.getElementById("zbxPanelStatus");
+      const winSel = document.getElementById("zbxPanelWindow");
+      const hours = Number((winSel && winSel.value) || 6) || 6;
+      if (!grid) return;
+
+      if (statusEl) statusEl.textContent = `Fetching (${hours}h)...`;
+
+      const candidates = [{"id": "mikrotik-router", "title": "MikroTik Router", "ip": "192.0.2.1"}, {"id": "tplink-device", "title": "TP-Link Device", "ip": "192.0.2.200"}, {"id": "ibgp-routing", "title": "iBGP Routing", "ip": "192.0.2.50:5000"}, {"id": "pve-node1", "title": "1st Node", "ip": "192.0.2.2:8006"}, {"id": "pve-node2", "title": "2nd Node", "ip": "192.0.2.32:8006"}, {"id": "pve-quorum", "title": "Quorum Node", "ip": "192.0.2.42:8006"}, {"id": "pve-ai", "title": "AI Node", "ip": "192.0.2.21:8006"}, {"id": "dns-primary", "title": "Primary DNS", "ip": "192.0.2.3"}, {"id": "dns-secondary", "title": "Secondary DNS", "ip": "192.0.2.33"}, {"id": "raptorcache", "title": "RaptorCache", "ip": "192.0.2.35:82"}, {"id": "openmediavault", "title": "OpenMediaVault", "ip": "198.51.100.10"}, {"id": "ansible-semaphore", "title": "Ansible Semaphore", "ip": "192.0.2.44"}, {"id": "n8n-infra", "title": "n8n Infra", "ip": "192.0.2.7:5678"}, {"id": "n8n-gpu", "title": "n8n AI GPU Stabilizer", "ip": "192.0.2.10:5678"}, {"id": "wazuh-manager", "title": "Wazuh Manager", "ip": "192.0.2.6:8080"}, {"id": "suricata-lite", "title": "Suricata Lite", "ip": "192.0.2.5"}, {"id": "crowdsec", "title": "CrowdSec", "ip": "192.0.2.8"}, {"id": "zabbix-monitoring", "title": "Zabbix Monitoring", "ip": "192.0.2.43"}, {"id": "rsyslog", "title": "Rsyslog", "ip": "192.0.2.25:5000"}];
+const cards = [];
+      const toDraw = [];
+
+      for (const it of candidates) {
+        try {
+          const res = await fetch(`/api/zabbix/graph?id=${encodeURIComponent(it.id)}&hours=${hours}`);
+          const data = await res.json();
+          const sList = Array.isArray(data.series_list)
+            ? data.series_list.filter(s => Array.isArray(s.points) && s.points.length > 0)
+            : [];
+          if (!sList.length) continue;
+
+          const rows = sList.map((s, idx) => {
+            const palette = ["#22c55e", "#ef4444", "#38bdf8", "#f59e0b", "#ec4899", "#a855f7"];
+            const col = s.color || palette[idx % palette.length];
+            const vals = s.points.map(p => Number(p.value)).filter(Number.isFinite);
+            const lastV = s.last !== undefined && s.last !== null ? s.last : (vals.length ? vals[vals.length - 1] : null);
+            const minV = s.min !== undefined && s.min !== null ? s.min : (vals.length ? Math.min(...vals) : null);
+            return `<tr>
+              <td style="padding:2px 4px;"><span style="display:inline-block;width:8px;height:8px;background:${col};margin-right:5px;"></span>${s.label}</td>
+              <td style="padding:2px 4px;text-align:right;font-variant-numeric:tabular-nums;">${fmtZbxVal(lastV, s.units)}</td>
+              <td style="padding:2px 4px;text-align:right;font-variant-numeric:tabular-nums;">${fmtZbxVal(minV, s.units)}</td>
+            </tr>`;
+          }).join("");
+
+          const cid = `zbxPanelCanvas_${it.id}`;
+          cards.push(`
+            <div style="background:#0f172a;border:1px solid #1e293b;border-radius:10px;padding:12px;">
+              <div style="font-weight:600;font-size:14px;margin-bottom:2px;">${it.title}</div>
+              <div style="font-size:11px;color:#94a3b8;margin-bottom:8px;">${it.ip || ""} • ${data.source || "zabbix"}</div>
+              <canvas id="${cid}" width="320" height="135" style="width:100%;height:135px;display:block;margin-bottom:8px;"></canvas>
+              <table style="width:100%;border-collapse:collapse;font-size:11px;">
+                <thead><tr style="color:#94a3b8;border-bottom:1px solid rgba(148,163,184,0.2);">
+                  <th style="text-align:left;padding:2px 4px;">Series</th>
+                  <th style="text-align:right;padding:2px 4px;">last</th>
+                  <th style="text-align:right;padding:2px 4px;">min</th>
+                </tr></thead>
+                <tbody>${rows}</tbody>
+              </table>
+            </div>
+          `);
+          toDraw.push({ cid, sList });
+        } catch (_) {}
+      }
+
+      grid.innerHTML = cards.length
+        ? cards.join("")
+        : `<div style="color:#94a3b8;font-size:13px;">Walang Zabbix data para sa napiling window.</div>`;
+      if (statusEl) statusEl.textContent = `${cards.length} active graph(s)`;
+
+      toDraw.forEach(({ cid, sList }) => {
+        const c = document.getElementById(cid);
+        if (c) drawZbxGridChart(c, sList);
+      });
+    }
+
+    (function initZbxPanel() {
+      const winSel = document.getElementById("zbxPanelWindow");
+      const refBtn = document.getElementById("zbxPanelRefresh");
+      if (winSel) winSel.addEventListener("change", loadZabbixPanel);
+      if (refBtn) refBtn.addEventListener("click", loadZabbixPanel);
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", () => setTimeout(loadZabbixPanel, 150));
+      } else {
+        setTimeout(loadZabbixPanel, 150);
+      }
+    })();
+
+  </script>
+
+  
+  </div>
+
+
+  <section id="zabbixAllGraphsPanel" style="max-width:1280px;margin:24px auto 40px;padding:18px;background:#111827;color:#f8fafc;border:1px solid #334155;border-radius:12px;;display:none;;display:none;;display:none;">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+      <h3 style="margin:0;font-size:18px;">Zabbix Graphs</h3>
+      <span id="zbxPanelStatus" style="font-size:12px;color:#94a3b8;">Loading...</span>
+      <label for="zbxPanelWindow" style="font-size:12px;color:#94a3b8;margin-left:auto;">Window:</label>
+      <select id="zbxPanelWindow" style="padding:4px 8px;border-radius:6px;background:#1e293b;color:#f8fafc;border:1px solid #475569;font-size:12px;">
+        <option value="6" selected>Last 6h</option>
+        <option value="24">Last 24h</option>
+        <option value="168">Last 7d</option>
+      </select>
+      <button id="zbxPanelRefresh" type="button" style="padding:6px 12px;border-radius:6px;background:#1f2937;color:#f8fafc;border:1px solid #475569;cursor:pointer;font-size:12px;">Refresh</button>
+    </div>
+    <div id="zbxPanelGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px;"></div>
+  </section>
+
+
+
+
+<!-- ZBX_STANDALONE_START -->
+<div id="zbxSepModal" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.82);backdrop-filter:blur(6px);z-index:9999;overflow:auto;padding:20px;">
+  <div style="max-width:1240px;margin:0 auto;background:#0b1220;color:#e2e8f0;border:1px solid #1e293b;border-radius:14px;padding:18px;box-shadow:0 24px 60px rgba(0,0,0,0.65);">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:14px;margin-bottom:16px;border-bottom:1px solid #1e293b;">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span id="zbxLiveDot" style="width:9px;height:9px;border-radius:999px;background:#10b981;box-shadow:0 0 10px #10b981;display:inline-block;"></span>
+        <h3 style="margin:0;font-size:18px;font-weight:700;letter-spacing:-0.01em;color:#f8fafc;">Zabbix Live Graphs</h3>
+      </div>
+      <span id="zbxSepStatus" style="font-size:12px;color:#94a3b8;background:#111c33;padding:4px 9px;border-radius:999px;border:1px solid #1e293b;">Ready</span>
+
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto;">
+        <label for="zbxSepTarget" style="font-size:12px;color:#94a3b8;">Host:</label>
+        <select id="zbxSepTarget" style="padding:6px 10px;border-radius:8px;background:#111c33;color:#f8fafc;border:1px solid #293b5f;font-size:12px;">
+          <option value="__ALL__" selected>All Mapped Hosts</option>
+        </select>
+
+        <label for="zbxSepWindow" style="font-size:12px;color:#94a3b8;">Window:</label>
+        <select id="zbxSepWindow" style="padding:6px 10px;border-radius:8px;background:#111c33;color:#f8fafc;border:1px solid #293b5f;font-size:12px;">
+          <option value="6" selected>Last 6h</option>
+          <option value="24">Last 24h</option>
+          <option value="168">Last 7d</option>
+        </select>
+
+        <label for="zbxSepLiveInt" style="font-size:12px;color:#94a3b8;">Live:</label>
+        <select id="zbxSepLiveInt" style="padding:6px 10px;border-radius:8px;background:#111c33;color:#34d399;border:1px solid #293b5f;font-size:12px;font-weight:600;">
+          <option value="15000" selected>15s</option>
+          <option value="30000">30s</option>
+          <option value="60000">60s</option>
+          <option value="0">Off</option>
+        </select>
+
+        <button id="zbxSepNowBtn" type="button" style="padding:6px 11px;border-radius:8px;background:#0ea5e9;color:#ffffff;border:none;cursor:pointer;font-size:12px;font-weight:600;">Sync Now</button>
+        <button id="zbxSepClose" type="button" style="padding:6px 12px;border-radius:8px;background:#111c33;color:#cbd5e1;border:1px solid #293b5f;cursor:pointer;font-size:12px;">Close</button>
+      </div>
+    </div>
+
+    <div id="zbxSepGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(350px,1fr));gap:14px;"></div>
+  </div>
+</div>
+
+<div id="zbxFloatTooltip" style="display:none;position:fixed;pointer-events:none;z-index:10000;background:#020617;color:#f8fafc;border:1px solid #38bdf8;border-radius:8px;padding:8px 10px;font-size:11px;box-shadow:0 12px 28px rgba(0,0,0,0.65);min-width:150px;"></div>
+
+<script>
+(function() {
+  const ZBX_CARDS = [{"id": "mikrotik-router", "title": "MikroTik Router", "ip": "192.0.2.1"}, {"id": "tplink-device", "title": "TP-Link Device", "ip": "192.0.2.200"}, {"id": "ibgp-routing", "title": "iBGP Routing", "ip": "192.0.2.50:5000"}, {"id": "pve-node1", "title": "1st Node", "ip": "192.0.2.2:8006"}, {"id": "pve-node2", "title": "2nd Node", "ip": "192.0.2.32:8006"}, {"id": "pve-quorum", "title": "Quorum Node", "ip": "192.0.2.42:8006"}, {"id": "pve-ai", "title": "AI Node", "ip": "192.0.2.21:8006"}, {"id": "dns-primary", "title": "Primary DNS", "ip": "192.0.2.3"}, {"id": "dns-secondary", "title": "Secondary DNS", "ip": "192.0.2.33"}, {"id": "raptorcache", "title": "RaptorCache", "ip": "192.0.2.35:82"}, {"id": "openmediavault", "title": "OpenMediaVault", "ip": "198.51.100.10"}, {"id": "ansible-semaphore", "title": "Ansible Semaphore", "ip": "192.0.2.44"}, {"id": "n8n-infra", "title": "n8n Infra", "ip": "192.0.2.7:5678"}, {"id": "n8n-gpu", "title": "n8n AI GPU Stabilizer", "ip": "192.0.2.10:5678"}, {"id": "wazuh-manager", "title": "Wazuh Manager", "ip": "192.0.2.6:8080"}, {"id": "suricata-lite", "title": "Suricata Lite", "ip": "192.0.2.5"}, {"id": "crowdsec", "title": "CrowdSec", "ip": "192.0.2.8"}, {"id": "zabbix-monitoring", "title": "Zabbix Monitoring", "ip": "192.0.2.43"}, {"id": "rsyslog", "title": "Rsyslog", "ip": "192.0.2.25:5000"}];
+  const PALETTE = ["#10b981", "#f43f5e", "#38bdf8", "#f59e0b", "#a855f7", "#2dd4bf"];
+  let liveTimer = null;
+  const chartStates = new Map();
+
+  function injectHeaderButton() {
+    if (document.getElementById("zbxSepOpenBtn")) return;
+    const addBtn = Array.from(document.querySelectorAll("button, a")).find(
+      el => (el.textContent || "").trim().includes("Add Server")
+    );
+    const btn = document.createElement("button");
+    btn.id = "zbxSepOpenBtn";
+    btn.type = "button";
+    btn.innerHTML = `<span style="display:inline-block;width:7px;height:7px;border-radius:999px;background:#10b981;margin-right:7px;"></span>Zabbix Graphs`;
+    btn.style.cssText = "padding:8px 14px;border-radius:8px;background:#0f172a;color:#f8fafc;border:1px solid #1e293b;cursor:pointer;font-size:13px;font-weight:600;display:inline-flex;align-items:center;";
+    btn.onmouseenter = () => { btn.style.borderColor = "#38bdf8"; };
+    btn.onmouseleave = () => { btn.style.borderColor = "#1e293b"; };
+    btn.onclick = () => openZbxSepWindow();
+    const rBtn = document.createElement("button");
+    rBtn.id = "allRemoteHeaderBtn";
+    rBtn.type = "button";
+    rBtn.innerHTML = `<span style="display:inline-block;width:7px;height:7px;border-radius:999px;background:#38bdf8;margin-right:7px;"></span>Remote`;
+    rBtn.style.cssText = btn.style.cssText;
+    rBtn.onmouseenter = () => { rBtn.style.borderColor = "#38bdf8"; };
+    rBtn.onmouseleave = () => { rBtn.style.borderColor = "#1e293b"; };
+    rBtn.onclick = () =>  else if (refBtn && refBtn.parentElement) {
+      refBtn.insertAdjacentElement("afterend", btn);
+      btn.insertAdjacentElement("afterend", rBtn);
+    } else {
+      const topControls = document.querySelector(".controls");
+      if (topControls) { topControls.appendChild(btn); topControls.appendChild(rBtn); }
+    }
+  }
+
+  function populateTargetSelect() {
+    const sel = document.getElementById("zbxSepTarget");
+    if (!sel) return;
+    const prev = sel.value || "__ALL__";
+    sel.innerHTML = `<option value="__ALL__">All Mapped Hosts</option>` +
+      ZBX_CARDS.map(c => `<option value="${c.id}">${c.title || c.id}${c.ip ? " (" + c.ip + ")" : ""}</option>`).join("");
+    if (Array.from(sel.options).some(o => o.value === prev)) {
+      sel.value = prev;
+    }
+  }
+
+  function fmtVal(val, units) {
+    const n = Number(val);
+    if (!Number.isFinite(n)) return "-";
+    if (units === "bps") {
+      if (Math.abs(n) >= 1e9) return `${(n / 1e9).toFixed(2)} Gbps`;
+      if (Math.abs(n) >= 1e6) return `${(n / 1e6).toFixed(2)} Mbps`;
+      if (Math.abs(n) >= 1e3) return `${(n / 1e3).toFixed(2)} Kbps`;
+      return `${n.toFixed(0)} bps`;
+    }
+    if (Number.isInteger(n)) return String(n);
+    if (Math.abs(n) > 0 && Math.abs(n) < 0.01) return n.toFixed(4);
+    return n.toFixed(2);
+  }
+
+  function fmtTime(ts) {
+    if (!ts) return "";
+    const d = new Date(Number(ts) * 1000);
+    return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  }
+
+  // ntopngAreaApplied: area fill + avg stat helper
+  function calcAvg(pts) {
+    const nums = (pts || []).map(p => Number(p.value)).filter(Number.isFinite);
+    if (!nums.length) return null;
+    return nums.reduce((a, b) => a + b, 0) / nums.length;
+  }
+function drawInteractiveChart(cid, hoverIdx = null) {
+    const st = chartStates.get(cid);
+    if (!st) return;
+    const canvas = document.getElementById(cid);
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    const activeSeries = st.seriesList.filter((s, idx) => !st.hidden.has(idx));
+    if (!activeSeries.length) {
+      ctx.fillStyle = "#64748b";
+      ctx.font = "11px sans-serif";
+      ctx.fillText("All series toggled off (click legend item to show)", 14, h / 2);
+      return;
+    }
+
+    const bps = activeSeries.filter(s => s.units === "bps");
+    const plotSeries = bps.length ? bps : activeSeries;
+
+    let vals = [];
+    plotSeries.forEach(s => (s.points || []).forEach(p => {
+      const nv = Number(p.value);
+      if (Number.isFinite(nv)) vals.push(nv);
+    }));
+    if (!vals.length) vals = [0, 1];
+
+    const maxV = Math.max(...vals);
+    const minV = Math.min(...vals, 0);
+    const span = (maxV - minV) || 1;
+    const padL = 58, padR = 12, padT = 12, padB = 20;
+    const plotW = Math.max(10, w - padL - padR);
+    const plotH = Math.max(10, h - padT - padB);
+
+    ctx.strokeStyle = "rgba(148,163,184,0.14)";
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 3; i++) {
+      const y = padT + (plotH * i) / 3;
+      ctx.beginPath();
+      ctx.moveTo(padL, y);
+      ctx.lineTo(w - padR, y);
+      ctx.stroke();
+      const tv = maxV - (span * i) / 3;
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "10px sans-serif";
+      ctx.fillText(fmtVal(tv, (plotSeries[0] && plotSeries[0].units) || ""), 2, y + 3);
+    }
+
+    const refPts = plotSeries[0].points || [];
+    if (refPts.length > 1) {
+      ctx.fillStyle = "#64748b";
+      ctx.font = "10px sans-serif";
+      ctx.fillText(fmtTime(refPts[0].ts), padL, h - 4);
+      ctx.fillText(fmtTime(refPts[refPts.length - 1].ts), Math.max(padL + 60, w - padR - 48), h - 4);
+    }
+
+    plotSeries.forEach((s) => {
+      const pts = s.points || [];
+      if (!pts.length) return;
+      const col = s._color;
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      pts.forEach((p, i) => {
+        const x = padL + (pts.length === 1 ? 0 : (i / (pts.length - 1)) * plotW);
+        const y = padT + plotH - ((Number(p.value) - minV) / span) * plotH;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      // Subtle translucent area fill ala ntopng
+      ctx.save();
+      ctx.lineTo(padL + (pts.length === 1 ? 0 : plotW), padT + plotH);
+      ctx.lineTo(padL, padT + plotH);
+      ctx.closePath();
+      ctx.globalAlpha = 0.14;
+      ctx.fillStyle = col;
+      ctx.fill();
+      ctx.restore();
+    });
+
+    if (hoverIdx !== null && refPts.length > 0) {
+      const clamped = Math.max(0, Math.min(refPts.length - 1, hoverIdx));
+      const hx = padL + (refPts.length === 1 ? 0 : (clamped / (refPts.length - 1)) * plotW);
+      ctx.strokeStyle = "rgba(56,189,248,0.65)";
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(hx, padT);
+      ctx.lineTo(hx, padT + plotH);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      plotSeries.forEach((s) => {
+        const pts = s.points || [];
+        const p = pts[Math.min(pts.length - 1, clamped)];
+        if (!p) return;
+        const py = padT + plotH - ((Number(p.value) - minV) / span) * plotH;
+        ctx.fillStyle = s._color;
+        ctx.beginPath();
+        ctx.arc(hx, py, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+  }
+
+  function bindChartInteractions(cid) {
+    const canvas = document.getElementById(cid);
+    const tip = document.getElementById("zbxFloatTooltip");
+    if (!canvas || !tip) return;
+
+    canvas.onmousemove = (e) => {
+      const st = chartStates.get(cid);
+      if (!st) return;
+      const activeSeries = st.seriesList.filter((s, idx) => !st.hidden.has(idx));
+      if (!activeSeries.length) return;
+      const refPts = activeSeries[0].points || [];
+      if (!refPts.length) return;
+
+      const rect = canvas.getBoundingClientRect();
+      const padL = 58, padR = 12;
+      const plotW = Math.max(10, canvas.width - padL - padR);
+      const relX = ((e.clientX - rect.left) / Math.max(1, rect.width)) * canvas.width;
+      const ratio = Math.max(0, Math.min(1, (relX - padL) / plotW));
+      const idx = Math.round(ratio * Math.max(0, refPts.length - 1));
+
+      drawInteractiveChart(cid, idx);
+
+      const tsLabel = fmtTime(refPts[idx].ts);
+      const lines = activeSeries.map((s) => {
+        const p = (s.points || [])[Math.min((s.points || []).length - 1, idx)];
+        const valStr = p ? fmtVal(p.value, s.units) : "-";
+        return `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:3px;">
+          <span><span style="display:inline-block;width:7px;height:7px;border-radius:2px;background:${s._color};margin-right:5px;"></span>${s.label}</span>
+          <strong style="font-variant-numeric:tabular-nums;">${valStr}</strong>
+        </div>`;
+      }).join("");
+
+      tip.innerHTML = `<div style="color:#38bdf8;font-weight:700;border-bottom:1px solid #1e293b;padding-bottom:3px;margin-bottom:3px;">${st.title} • ${tsLabel || "Point " + (idx + 1)}</div>${lines}`;
+      tip.style.display = "block";
+      tip.style.left = `${Math.min(window.innerWidth - 220, e.clientX + 14)}px`;
+      tip.style.top = `${Math.min(window.innerHeight - 160, e.clientY + 14)}px`;
+    };
+
+    canvas.onmouseleave = () => {
+      if (tip) tip.style.display = "none";
+      drawInteractiveChart(cid, null);
+    };
+  }
+
+  async function renderZbxSep() {
+    const grid = document.getElementById("zbxSepGrid");
+    const statusEl = document.getElementById("zbxSepStatus");
+    const targetSel = document.getElementById("zbxSepTarget");
+    const winSel = document.getElementById("zbxSepWindow");
+    if (!grid) return;
+
+    const selectedId = (targetSel && targetSel.value) || "__ALL__";
+    const hours = Number((winSel && winSel.value) || 6) || 6;
+    const targets = selectedId === "__ALL__"
+      ? ZBX_CARDS
+      : ZBX_CARDS.filter(c => c.id === selectedId);
+
+    if (statusEl) statusEl.textContent = `Syncing (${hours}h)...`;
+    chartStates.clear();
+
+    const fetched = [];
+    for (const card of targets) {
+      try {
+        const resp = await fetch(`/api/zabbix/graph?id=${encodeURIComponent(card.id)}&hours=${hours}`);
+        if (!resp.ok) continue;
+        const data = await resp.json();
+        const sList = Array.isArray(data.series_list)
+          ? data.series_list
+              .filter(s => Array.isArray(s.points) && s.points.length > 0)
+              .map((s, idx) => ({ ...s, _color: s.color || PALETTE[idx % PALETTE.length] }))
+          : [];
+        if (!sList.length) continue;
+        fetched.push({ card, data, sList });
+      } catch (e) {
+        console.error("ZBX fetch error:", card.id, e);
+      }
+    }
+
+    if (!fetched.length) {
+      grid.innerHTML = `<div style="color:#94a3b8;font-size:13px;">Walang Zabbix data para sa napiling host/window.</div>`;
+      if (statusEl) statusEl.textContent = `0 graph(s) • ${new Date().toLocaleTimeString()}`;
+      return;
+    }
+
+    grid.innerHTML = fetched.map(({ card, data, sList }) => {
+      const cid = `zbxLiveCanvas_${card.id}`;
+      chartStates.set(cid, { title: card.title || card.id, seriesList: sList, hidden: new Set() });
+
+      const rows = sList.map((s, idx) => {
+        const vals = s.points.map(p => Number(p.value)).filter(Number.isFinite);
+        const lastV = s.last !== undefined && s.last !== null ? s.last : (vals.length ? vals[vals.length - 1] : null);
+        const minV = s.min !== undefined && s.min !== null ? s.min : (vals.length ? Math.min(...vals) : null);
+        return `<tr class="zbx-series-row" data-cid="${cid}" data-idx="${idx}" style="cursor:pointer;transition:opacity 0.15s;">
+          <td style="padding:4px 6px;"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${s._color};margin-right:6px;"></span>${s.label}</td>
+          <td style="padding:4px 6px;text-align:right;font-variant-numeric:tabular-nums;color:#f8fafc;font-weight:600;">${fmtVal(lastV, s.units)}</td>
+          <td style="padding:4px 6px;text-align:right;font-variant-numeric:tabular-nums;color:#94a3b8;">${fmtVal(minV, s.units)}</td>
+        </tr>`;
+      }).join("");
+
+      return `
+        <div style="background:#10192d;border:1px solid #1e293b;border-radius:12px;padding:13px;">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:2px;">
+            <div style="font-weight:700;font-size:14px;color:#f8fafc;">${card.title || card.id}</div>
+            <span style="font-size:10px;color:#38bdf8;background:rgba(56,189,248,0.12);padding:2px 7px;border-radius:999px;">${data.source || "zabbix"}</span>
+          </div>
+          <div style="font-size:11px;color:#64748b;margin-bottom:8px;">${card.ip || ""} • Click series row to toggle</div>
+          <canvas id="${cid}" width="340" height="140" style="width:100%;height:140px;display:block;background:#090f1d;border:1px solid #172238;border-radius:8px;margin-bottom:8px;cursor:crosshair;"></canvas>
+          <table style="width:100%;border-collapse:collapse;font-size:11px;">
+            <thead><tr style="color:#64748b;border-bottom:1px solid #1e293b;">
+              <th style="text-align:left;padding:3px 6px;">Series</th>
+              <th style="text-align:right;padding:3px 6px;">last</th>
+              <th style="text-align:right;padding:3px 6px;">avg</th>
+              <th style="text-align:right;padding:3px 6px;">min</th>
+            </tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `;
+    }).join("");
+
+    fetched.forEach(({ card }) => {
+      const cid = `zbxLiveCanvas_${card.id}`;
+      drawInteractiveChart(cid, null);
+      bindChartInteractions(cid);
+    });
+
+    grid.querySelectorAll(".zbx-series-row").forEach((tr) => {
+      tr.onclick = () => {
+        const cid = tr.getAttribute("data-cid");
+        const idx = Number(tr.getAttribute("data-idx"));
+        const st = chartStates.get(cid);
+        if (!st) return;
+        if (st.hidden.has(idx)) {
+          st.hidden.delete(idx);
+          tr.style.opacity = "1";
+        } else {
+          st.hidden.add(idx);
+          tr.style.opacity = "0.35";
+        }
+        drawInteractiveChart(cid, null);
+      };
+    });
+
+    if (statusEl) {
+      statusEl.textContent = `${fetched.length} active • Updated ${new Date().toLocaleTimeString()}`;
+    }
+  }
+
+  function resetLiveTimer() {
+    if (liveTimer) {
+      clearInterval(liveTimer);
+      liveTimer = null;
+    }
+    const modal = document.getElementById("zbxSepModal");
+    const liveSel = document.getElementById("zbxSepLiveInt");
+    const dot = document.getElementById("zbxLiveDot");
+    const ms = Number((liveSel && liveSel.value) || 0);
+    const isOpen = modal && modal.style.display === "block";
+
+    if (dot) {
+      dot.style.background = ms > 0 ? "#10b981" : "#64748b";
+      dot.style.boxShadow = ms > 0 ? "0 0 10px #10b981" : "none";
+    }
+
+    if (isOpen && ms > 0) {
+      liveTimer = setInterval(renderZbxSep, ms);
+    }
+  }
+
+  function openZbxSepWindow(presetId = "") {
+    populateTargetSelect();
+    const sel = document.getElementById("zbxSepTarget");
+    if (sel && presetId) sel.value = presetId;
+    const modal = document.getElementById("zbxSepModal");
+    if (modal) modal.style.display = "block";
+    resetLiveTimer();
+    renderZbxSep();
+  }
+
+  function closeZbxSepWindow() {
+    const modal = document.getElementById("zbxSepModal");
+    const tip = document.getElementById("zbxFloatTooltip");
+    if (modal) modal.style.display = "none";
+    if (tip) tip.style.display = "none";
+    if (liveTimer) {
+      clearInterval(liveTimer);
+      liveTimer = null;
+    }
+  }
+
+  injectHeaderButton();
+  populateTargetSelect();
+
+  const targetSel = document.getElementById("zbxSepTarget");
+  const winSel = document.getElementById("zbxSepWindow");
+  const liveSel = document.getElementById("zbxSepLiveInt");
+  const syncBtn = document.getElementById("zbxSepNowBtn");
+  const closeBtn = document.getElementById("zbxSepClose");
+  const modalEl = document.getElementById("zbxSepModal");
+
+  if (targetSel) targetSel.addEventListener("change", renderZbxSep);
+  if (winSel) winSel.addEventListener("change", renderZbxSep);
+  if (liveSel) liveSel.addEventListener("change", resetLiveTimer);
+  if (syncBtn) syncBtn.addEventListener("click", renderZbxSep);
+  if (closeBtn) closeBtn.addEventListener("click", closeZbxSepWindow);
+  if (modalEl) {
+    modalEl.addEventListener("click", (e) => {
+      if (e.target === modalEl) closeZbxSepWindow();
+    });
+  }
+})();
+</script>
+<!-- ZBX_STANDALONE_END -->
+
+<!-- MAIN_INTERACTIVE_START -->
+<script>
+(function() {
+  // 1) Interactive live telemetry auto-refresh + status filter bar
+  let dashTimer = null;
+  let statusFilter = "all";
+
+  function applyCardFilters() {
+    const searchInput = document.querySelector('input[placeholder*="Search"], input[type="search"]');
+    const q = (searchInput ? searchInput.value : "").trim().toLowerCase();
+
+    const cards = Array.from(document.querySelectorAll("main .card, .grid .card, [class*='card']")).filter(
+      el => !el.closest("#zbxSepModal") && !el.closest("#zabbixAllGraphsPanel") && !el.id.startsWith("zbx")
+    );
+
+    cards.forEach(card => {
+      const text = (card.innerText || "").toLowerCase();
+      const badge = card.querySelector(".svc-live-badge[data-svc-id]");
+      const explicitOnline = badge ? badge.dataset.online : card.dataset.online;
+      const isOffline = explicitOnline === "false" || text.includes("offline") || text.includes("down") || text.includes("timeout");
+      const matchesQuery = !q || text.includes(q);
+      const matchesStatus =
+        statusFilter === "all" ||
+        (statusFilter === "online" && !isOffline) ||
+        (statusFilter === "offline" && isOffline);
+
+      card.style.display = (matchesQuery && matchesStatus) ? "" : "none";
+    });
+  }
+
+  function injectInteractiveBar() {
+    if (document.getElementById("dashInteractiveBar")) return;
+    const filterHost =
+      document.querySelector(".filters, .category-bar, .pills, .tabs") ||
+      Array.from(document.querySelectorAll("div, section")).find(
+        el => (el.innerText || "").includes("Network Infrastructure") && (el.innerText || "").includes("Proxmox Nodes")
+      );
+
+    const bar = document.createElement("div");
+    bar.id = "dashInteractiveBar";
+    bar.style.cssText = "display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 14px;font-size:12px;";
+
+    const filters = [
+      ];
+
+    filters.forEach(f => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.dataset.sfilter = f.key;
+      b.textContent = f.label;
+      b.style.cssText = "padding:5px 10px;border-radius:7px;border:1px solid #3f332a;background:#1b1512;color:#e7d8c9;cursor:pointer;font-size:12px;";
+      b.onclick = () => {
+        statusFilter = f.key;
+        bar.querySelectorAll("button[data-sfilter]").forEach(btn => {
+          const active = btn.dataset.sfilter === statusFilter;
+          btn.style.borderColor = active ? "#f59e0b" : "#3f332a";
+          btn.style.background = active ? "#2b2019" : "#1b1512";
+          btn.style.color = active ? "#fbbf24" : "#e7d8c9";
+        });
+        applyCardFilters();
+      };
+      bar.appendChild(b);
+    });
+
+    const autoWrap = document.createElement("div");
+    autoWrap.style.cssText = "margin-left:auto;display:flex;align-items:center;gap:6px;color:#b8a390;";
+    autoWrap.innerHTML = `
+      <span>Auto-Sync:</span>
+      <select id="dashAutoSyncSel" style="padding:4px 8px;border-radius:7px;background:#1b1512;color:#f5ebe0;border:1px solid #3f332a;font-size:12px;">
+        <option value="0">Manual</option>
+        <option value="15000" selected>15s</option>
+        <option value="30000">30s</option>
+        <option value="60000">60s</option>
+      </select>
+      <span id="dashLastSyncLbl" style="font-size:11px;color:#9a8472;"></span>
+    `;
+    bar.appendChild(autoWrap);
+
+    if (filterHost && filterHost.parentElement) {
+      filterHost.insertAdjacentElement("afterend", bar);
+    } else {
+      document.body.appendChild(bar);
+    }
+
+    const activeDefault = bar.querySelector('button[data-sfilter="all"]');
+    if (activeDefault) {
+      activeDefault.style.borderColor = "#f59e0b";
+      activeDefault.style.background = "#2b2019";
+      activeDefault.style.color = "#fbbf24";
+    }
+
+    const searchInput = document.querySelector('input[placeholder*="Search"], input[type="search"]');
+    if (searchInput) {
+      searchInput.addEventListener("input", () => setTimeout(applyCardFilters, 30));
+    }
+
+    const syncSel = document.getElementById("dashAutoSyncSel");
+    if (syncSel) {
+      const applyAutoSync = () => {
+        if (dashTimer) {
+          clearInterval(dashTimer);
+          dashTimer = null;
+        }
+        const ms = Number(syncSel.value || 0);
+        if (ms > 0) {
+          dashTimer = setInterval(() => {
+            const refBtn = Array.from(document.querySelectorAll("button")).find(
+              el => (el.textContent || "").trim().includes("Refresh Telemetry")
+            );
+            if (refBtn) refBtn.click();
+            const lbl = document.getElementById("dashLastSyncLbl");
+            if (lbl) lbl.textContent = `• ${new Date().toLocaleTimeString()}`;
+          }, ms);
+        }
+      };
+      syncSel.addEventListener("change", applyAutoSync);
+      setTimeout(applyAutoSync, 1500);
+    }
+  }
+
+  // 2) Gawing interactive ang top telemetry summary cards (Proxmox, AdGuard Home, RaptorCache, MikroTik)
+  function wireTelemetryCards() {
+    const topCards = Array.from(document.querySelectorAll("div, a")).filter(el => {
+      const t = (el.innerText || "");
+      return t.includes("Backend probe via /api/telemetry") && el.children.length <= 4;
+    });
+
+    topCards.forEach(card => {
+      if (card.dataset.wiredTele) return;
+      card.dataset.wiredTele = "1";
+      card.style.cursor = "pointer";
+      card.style.transition = "transform 0.14s ease, border-color 0.14s ease";
+      card.onmouseenter = () => {
+        card.style.transform = "translateY(-2px)";
+        card.style.borderColor = "#d97706";
+      };
+      card.onmouseleave = () => {
+        card.style.transform = "";
+        card.style.borderColor = "";
+      };
+      card.onclick = () => {
+        const lower = (card.innerText || "").toLowerCase();
+        const catButtons = Array.from(document.querySelectorAll("button"));
+        let targetCat = null;
+        if (lower.includes("proxmox")) targetCat = catButtons.find(b => (b.textContent || "").includes("Proxmox Nodes"));
+        else if (lower.includes("adguard")) targetCat = catButtons.find(b => (b.textContent || "").includes("AdGuard Home"));
+        else if (lower.includes("raptorcache")) targetCat = catButtons.find(b => (b.textContent || "").includes("AdGuard Home"));
+        else if (lower.includes("mikrotik")) targetCat = catButtons.find(b => (b.textContent || "").includes("Network Infrastructure"));
+        if (targetCat) targetCat.click();
+      };
+    });
+  }
+
+  injectInteractiveBar();
+  wireTelemetryCards();
+  setTimeout(wireTelemetryCards, 600);
+})();
+</script>
+<!-- MAIN_INTERACTIVE_END -->
+<!-- RECOLOR_SLATE_START -->
+<style id="slateCyanThemeOverride">
+  :root {
+    --bg-main: #070b14;
+    --bg-surface: #0d1526;
+    --bg-elevated: #121e36;
+    --border-subtle: #1d2d4a;
+    --border-hover: #38bdf8;
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --accent-primary: #38bdf8;
+    --accent-secondary: #10b981;
+  }
+
+  html, body {
+    background: #070b14 !important;
+    background-color: #070b14 !important;
+    color: #f1f5f9 !important;
+  }
+
+  h1, h2, h3, .title, [class*="title"] {
+    color: #f8fafc !important;
+  }
+
+  /* Tanggalin ang brown/amber tint sa primary heading accent kung mayroon man */
+  h1 span, .brand span, .logo span {
+    color: #38bdf8 !important;
+  }
+
+  input, select, textarea {
+    background-color: #0d1526 !important;
+    color: #f1f5f9 !important;
+    border-color: #1d2d4a !important;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    outline: none !important;
+    border-color: #38bdf8 !important;
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.18) !important;
+  }
+
+  button, .btn, [role="button"] {
+    background-color: #0d1526 !important;
+    color: #e2e8f0 !important;
+    border-color: #1d2d4a !important;
+  }
+
+  button:hover, .btn:hover, [role="button"]:hover {
+    border-color: #38bdf8 !important;
+    color: #ffffff !important;
+  }
+
+  /* Primary / Add Server button accent sa cyan/sky */
+  button[class*="primary"], .btn-primary, #addServerBtn, button:has-text("Add Server") {
+    background: linear-gradient(135deg, #0284c7, #0ea5e9) !important;
+    background-color: #0ea5e9 !important;
+    color: #ffffff !important;
+    border-color: #38bdf8 !important;
+  }
+
+  /* Active filter pill / tab */
+  button.active, .tab.active, .pill.active, [aria-pressed="true"] {
+    background-color: #10243e !important;
+    color: #38bdf8 !important;
+    border-color: #38bdf8 !important;
+  }
+
+  /* Main service & telemetry cards */
+  .card, [class*="card"] {
+    background-color: #0d1526 !important;
+    background-image: none !important;
+    border-color: #1d2d4a !important;
+    color: #e2e8f0 !important;
+  }
+
+  .card:hover, [class*="card"]:hover {
+    border-color: #2b436e !important;
+  }
+
+  /* Interactive filter bar buttons */
+  #dashInteractiveBar button[data-sfilter] {
+    background-color: #0d1526 !important;
+    color: #cbd5e1 !important;
+    border-color: #1d2d4a !important;
+  }
+
+  /* Panatilihin ang kakaibang slate-cyan theme sa loob ng Zabbix modal */
+  #zbxSepModal > div {
+    background: #09101d !important;
+    border-color: #1e293b !important;
+  }
+</style>
+<!-- RECOLOR_SLATE_END -->
+<!-- NOC_PRO_START -->
+<style id="nocProStyle">
+  @keyframes nocPulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.85); }
+  }
+
+  #nocOpsBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 9px 14px;
+    margin: 10px 0 14px;
+    background: linear-gradient(90deg, rgba(13, 21, 38, 0.96), rgba(15, 26, 48, 0.92));
+    border: 1px solid #1e3152;
+    border-radius: 10px;
+    font-size: 12px;
+    color: #cbd5e1;
+  }
+
+  .noc-pill-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .noc-live-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    color: #34d399;
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+  }
+
+  .noc-live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: #10b981;
+    box-shadow: 0 0 8px #10b981;
+    animation: nocPulse 1.8s infinite ease-in-out;
+  }
+
+  .noc-stat-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 7px;
+    background: #09101d;
+    border: 1px solid #192944;
+    font-variant-numeric: tabular-nums;
+    font-size: 11px;
+  }
+
+  .noc-clock {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11px;
+    color: #38bdf8;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Mas malinis na tabular alignment at subtle hover lift sa cards */
+  .card, [class*="card"] {
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease !important;
+  }
+
+  .card:hover, [class*="card"]:hover {
+    transform: translateY(-2px);
+    border-color: #38bdf8 !important;
+    box-shadow: 0 10px 24px rgba(2, 6, 23, 0.55) !important;
+  }
+</style>
+
+<script>
+(function() {
+  function scanNocCounts() {
+    const cards = Array.from(document.querySelectorAll("main .card, .grid .card, [class*='card']")).filter(
+      el => !el.closest("#zbxSepModal") && !el.closest("#zabbixAllGraphsPanel") && !el.id.startsWith("zbx") && !el.id.startsWith("noc")
+    );
+
+    let online = 0;
+    let offline = 0;
+
+    cards.forEach(c => {
+      const txt = (c.innerText || "").toLowerCase();
+      if (txt.includes("offline") || txt.includes("down") || txt.includes("timeout")) {
+        offline += 1;
+      } else if (txt.includes("online") || txt.includes("ms")) {
+        online += 1;
+      }
+    });
+
+    const onEl = document.getElementById("nocOnlineCount");
+    const offEl = document.getElementById("nocOfflineCount");
+    const totEl = document.getElementById("nocTotalCount");
+    
+    if (offEl) offEl.textContent = `ALERT/DOWN: ${offline}`;
+    
+  }
+
+  function updateNocClock() {
+    const el = document.getElementById("nocClockLbl");
+    if (!el) return;
+    const now = new Date();
+    el.textContent = now.toLocaleTimeString([], { hour12: false, hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  }
+
+  function injectNocOpsBar() {
+    if (document.getElementById("nocOpsBar")) return;
+    const anchor =
+      document.getElementById("dashInteractiveBar") ||
+      document.querySelector("header") ||
+      document.body.firstElementChild;
+
+    const bar = document.createElement("div");
+    bar.id = "nocOpsBar";
+    bar.innerHTML = `
+      <div class="noc-pill-group">
+        <span class="noc-live-badge"><span class="noc-live-dot"></span>NOC MONITOR LIVE</span>
+        
+        
+        
+      </div>
+      <div class="noc-pill-group">
+        <span class="noc-clock" id="nocClockLbl">--:--:--</span>
+      </div>
+    `;
+
+    if (anchor && anchor.parentElement) {
+      anchor.insertAdjacentElement("beforebegin", bar);
+    } else {
+      document.body.prepend(bar);
+    }
+  }
+
+  injectNocOpsBar();
+  scanNocCounts();
+  updateNocClock();
+
+  setInterval(updateNocClock, 1000);
+  setInterval(scanNocCounts, 4000);
+  setTimeout(scanNocCounts, 800);
+})();
+</script>
+<!-- NOC_PRO_END -->
+
+
+<script>
+(function() {
+  function ensureNocStructure() {
+    const telGrid = document.querySelector(".telemetry-grid, #telemetryGrid, .tel-grid");
+    if (telGrid && !document.getElementById("nocTelDivider")) {
+      const d = document.createElement("div");
+      d.id = "nocTelDivider";
+      d.className = "noc-section-tag";
+      d.textContent = "Core Infrastructure Telemetry";
+      telGrid.insertAdjacentElement("beforebegin", d);
+    }
+
+    const secContainer = document.getElementById("sectionsContainer");
+    if (secContainer && !document.getElementById("nocDirDivider")) {
+      const d2 = document.createElement("div");
+      d2.id = "nocDirDivider";
+      d2.className = "noc-section-tag";
+      d2.textContent = "Service & Node Directory";
+      secContainer.insertAdjacentElement("beforebegin", d2);
+    }
+
+    if (!document.getElementById("nocBottomStrip")) {
+      const strip = document.createElement("footer");
+      strip.id = "nocBottomStrip";
+      strip.innerHTML = `
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <span class="noc-mono" style="color:#38bdf8;font-weight:600;">CALLIE'S SERVERS NOC</span>
+          <span>•</span>
+          <span id="nocBottomMetrics" class="noc-mono">Syncing telemetry...</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span id="nocBottomClock" class="noc-mono">--:--:--</span>
+          <span>•</span>
+          <span id="nocBottomStatus" class="noc-mono ok">● ALL SYSTEMS NOMINAL</span>
+        </div>
+      `;
+      document.body.appendChild(strip);
+    }
+  }
+
+  function syncNocBottomStrip() {
+    ensureNocStructure();
+    const clk = document.getElementById("nocBottomClock");
+    if (clk) clk.textContent = new Date().toLocaleTimeString([], { hour12: false });
+
+    const offEl = document.getElementById("nocOfflineCount");
+    const onEl = document.getElementById("nocOnlineCount");
+    const totEl = document.getElementById("nocTotalCount");
+    const statusEl = document.getElementById("nocBottomStatus");
+    const metricsEl = document.getElementById("nocBottomMetrics");
+
+    const offMatch = offEl ? (offEl.textContent || "").match(/(\d+)/) : null;
+    const offCount = offMatch ? Number(offMatch[1]) : 0;
+
+    if (statusEl) {
+      if (offCount > 0) {
+        statusEl.textContent = `● ${offCount} ALERT / ISSUE DETECTED`;
+        statusEl.className = "noc-mono warn";
+      } else {
+        statusEl.textContent = "● ALL SYSTEMS NOMINAL";
+        statusEl.className = "noc-mono ok";
+      }
+    }
+
+    if (metricsEl) {
+      const tTxt = totEl ? totEl.textContent.trim() : "TARGETS: --";
+      const oTxt = onEl ? onEl.textContent.trim() : "ONLINE: --";
+      metricsEl.textContent = `${tTxt} | ${oTxt}`;
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => {
+      syncNocBottomStrip();
+      setInterval(syncNocBottomStrip, 1000);
+    });
+  } else {
+    syncNocBottomStrip();
+    setInterval(syncNocBottomStrip, 1000);
+  }
+})();
+</script>
+
+
+
+<script>
+(function() {
+  if (window.__nocMultiscalePatched) return;
+  window.__nocMultiscalePatched = true;
+
+  // Kapag nag-render ang Zabbix modal chart, i-normalize ang bawat series sa sarili nitong range
+  // upang hindi madagan ng malalaking bps values ang %, °C, at ms/s series.
+  const origDraw = window.drawZabbixGraph || window.renderZabbixGraph || null;
+  if (typeof origDraw === "function") {
+    const wrapped = function(payload, ...rest) {
+      try {
+        if (payload && Array.isArray(payload.series_list)) {
+          payload.series_list.forEach(s => {
+            const pts = Array.isArray(s.points) ? s.points : [];
+            const vals = pts.map(p => Number(p && p.value)).filter(v => Number.isFinite(v));
+            if (vals.length > 1) {
+              const mn = Math.min(...vals);
+              const mx = Math.max(...vals);
+              const span = mx - mn;
+              s._origPoints = pts;
+              s.points = pts.map(p => {
+                const v = Number(p && p.value);
+                const normVal = !Number.isFinite(v) ? 0 : (span === 0 ? 0.5 : (v - mn) / span);
+                return Object.assign({}, p, { value: normVal, _rawValue: v });
+              });
+            }
+          });
+        }
+      } catch (e) {}
+      return origDraw.call(this, payload, ...rest);
+    };
+    if (window.drawZabbixGraph === origDraw) window.drawZabbixGraph = wrapped;
+    if (window.renderZabbixGraph === origDraw) window.renderZabbixGraph = wrapped;
+  }
+})();
+</script>
+
+
+
+<script>
+(function() {
+  let focusMatchedOnly = false;
+
+  function classifySeries(text) {
+    const t = (text || "").toLowerCase();
+    if (t.includes("cpu") || t.includes("memory") || t.includes("ram") || t.includes("temp")) return "compute";
+    if (t.includes("bits") || t.includes("bps") || t.includes("ether") || t.includes("net.if") || t.includes("traffic") || t.includes("interface")) return "network";
+    if (t.includes("icmp") || t.includes("ping") || t.includes("loss") || t.includes("response")) return "ping";
+    return "other";
+  }
+
+  function applySeriesFilter() {
+    const grp = (document.getElementById("nocSeriesGroupSelect")?.value || "all").toLowerCase();
+    const q = (document.getElementById("nocSeriesSearchInput")?.value || "").trim().toLowerCase();
+
+    // Hanapin ang mga series rows sa loob ng Zabbix modal/card
+    const candidates = Array.from(document.querySelectorAll("tr, li, .zbx-series-row, [data-series-label], [class*='series']"));
+    const rows = candidates.filter(el => {
+      if (el.closest("#nocSeriesFilterBar")) return false;
+      const txt = (el.textContent || "").trim();
+      if (!txt || txt.length > 180) return false;
+      // Iwasan ang table header row ("Series last avg min")
+      if (/^series\s+last\s+avg\s+min$/i.test(txt.replace(/\s+/g, " "))) return false;
+      return el.querySelector("span, td, div") !== null || el.tagName === "TR";
+    });
+
+    rows.forEach(row => {
+      const txt = (row.textContent || "").toLowerCase();
+      const cat = classifySeries(txt);
+      const grpOk = (grp === "all") || (cat === grp);
+      const qOk = !q || txt.includes(q);
+      const matched = grpOk && qOk;
+
+      if (focusMatchedOnly) {
+        row.classList.toggle("noc-series-hidden", !matched);
+        row.style.opacity = matched ? "1" : "";
+      } else {
+        row.classList.remove("noc-series-hidden");
+        row.style.opacity = matched ? "1" : "0.28";
+      }
+    });
+  }
+
+  function ensureFilterControls() {
+    if (document.getElementById("nocSeriesFilterBar")) return;
+    // Hanapin ang lagayan malapit sa Series table o modal body
+    const seriesHeader = Array.from(document.querySelectorAll("th, div, span")).find(
+      el => (el.textContent || "").trim() === "Series"
+    );
+    const anchor = seriesHeader ? (seriesHeader.closest("table") || seriesHeader.parentElement) : null;
+    if (!anchor || !anchor.parentElement) return;
+
+    const bar = document.createElement("div");
+    bar.id = "nocSeriesFilterBar";
+    bar.innerHTML = `
+      <select id="nocSeriesGroupSelect" title="Filter metric group">
+        <option value="all">All Metrics</option>
+        <option value="compute">CPU / RAM / Temp</option>
+        <option value="network">Traffic / Interfaces</option>
+        <option value="ping">Ping / Latency / Loss</option>
+      </select>
+      <input id="nocSeriesSearchInput" type="search" placeholder="Filter series (e.g. cpu, ether1, ping)..." />
+      <button id="nocSeriesFocusBtn" type="button" title="Hide non-matching series">Focus Filter</button>
+    `;
+    anchor.parentElement.insertBefore(bar, anchor);
+
+    document.getElementById("nocSeriesGroupSelect").addEventListener("change", applySeriesFilter);
+    document.getElementById("nocSeriesSearchInput").addEventListener("input", applySeriesFilter);
+    document.getElementById("nocSeriesFocusBtn").addEventListener("click", (ev) => {
+      focusMatchedOnly = !focusMatchedOnly;
+      ev.currentTarget.classList.toggle("active", focusMatchedOnly);
+      applySeriesFilter();
+    });
+  }
+
+  const obs = new MutationObserver(() => {
+    ensureFilterControls();
+    applySeriesFilter();
+  });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => {
+      ensureFilterControls();
+      obs.observe(document.body, { childList: true, subtree: true });
+    });
+  } else {
+    ensureFilterControls();
+    obs.observe(document.body, { childList: true, subtree: true });
+  }
+})();
+</script>
+
+
+
+<script>
+(function() {
+  if (window.__nocStrictSeriesGraphInit) return;
+  window.__nocStrictSeriesGraphInit = true;
+
+  const hostSelectedIndices = new WeakMap();
+
+  function hideMinColumn(hostEl) {
+    const table = hostEl.querySelector("table");
+    if (!table) return;
+    const headers = Array.from(table.querySelectorAll("thead th, tr th"));
+    let minColIdx = -1;
+    headers.forEach((th, i) => {
+      if ((th.textContent || "").trim().toLowerCase() === "min") {
+        minColIdx = i;
+        th.classList.add("noc-col-min-hidden");
+      }
+    });
+    if (minColIdx >= 0) {
+      table.querySelectorAll("tr").forEach(tr => {
+        const cells = Array.from(tr.children);
+        if (cells[minColIdx]) cells[minColIdx].classList.add("noc-col-min-hidden");
+      });
+    }
+  }
+
+  function getSeriesRowsInHost(hostEl) {
+    const tbody = hostEl.querySelector("table tbody");
+    const pool = tbody ? Array.from(tbody.querySelectorAll("tr")) : Array.from(hostEl.querySelectorAll("tr, li, .zbx-series-row"));
+    return pool.filter(el => {
+      if (el.closest(".noc-host-click-bar, .noc-host-filter-wrap, .noc-host-jump-wrap, #nocSeriesFilterBar")) return false;
+      const txt = (el.textContent || "").trim();
+      if (!txt || txt.length > 240) return false;
+      if (/^series\s+last\s+avg\s*(min)?$/i.test(txt.replace(/\s+/g, " "))) return false;
+      return true;
+    });
+  }
+
+  function findHostContainers() {
+    const containers = new Set();
+    const markers = Array.from(document.querySelectorAll("div, section, article")).filter(el => {
+      const txt = el.textContent || "";
+      return (txt.includes("Click series row to toggle") || txt.includes("Series")) && txt.length < 24000 && el.querySelector("table");
+    });
+    markers.forEach(m => {
+      const hasChildMarker = Array.from(m.children).some(ch => {
+        const ct = ch.textContent || "";
+        return (ct.includes("Click series row to toggle") || ct.includes("Series")) && ch.querySelector("table");
+      });
+      if (!hasChildMarker) containers.add(m);
+    });
+    return Array.from(containers).slice(0, 40);
+  }
+
+  function extractRowColor(row) {
+    const colored = Array.from(row.querySelectorAll("span, i, div, svg, circle, rect")).find(el => {
+      const bg = window.getComputedStyle(el).backgroundColor;
+      const col = window.getComputedStyle(el).color;
+      const fill = el.getAttribute && el.getAttribute("fill");
+      const validBg = bg && bg !== "rgba(0, 0, 0, 0)" && bg !== "transparent" && !bg.includes("226, 232, 240");
+      return validBg || (fill && fill !== "none");
+    });
+    if (!colored) return "#38bdf8";
+    const fill = colored.getAttribute && colored.getAttribute("fill");
+    if (fill && fill !== "none") return fill;
+    const bg = window.getComputedStyle(colored).backgroundColor;
+    if (bg && bg !== "rgba(0, 0, 0, 0)" && bg !== "transparent") return bg;
+    return "#38bdf8";
+  }
+
+  function ensureGraphOverlay(hostEl) {
+    const canvas = hostEl.querySelector("canvas");
+    if (!canvas || !canvas.parentElement) return null;
+    const stage = canvas.parentElement;
+    stage.classList.add("noc-graph-stage");
+    let overlay = stage.querySelector(".noc-graph-mask-overlay");
+    if (!overlay) {
+      overlay = document.createElement("canvas");
+      overlay.className = "noc-graph-mask-overlay";
+      stage.appendChild(overlay);
+    }
+    return { canvas, overlay };
+  }
+
+  function renderIsolatedCanvas(hostEl, rows, selectedSet) {
+    const pair = ensureGraphOverlay(hostEl);
+    if (!pair) return;
+    const { canvas, overlay } = pair;
+
+    if (!selectedSet || selectedSet.size === 0) {
+      overlay.style.display = "none";
+      return;
+    }
+
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(10, Math.floor(rect.width));
+    const h = Math.max(10, Math.floor(rect.height));
+    overlay.width = w;
+    overlay.height = h;
+    overlay.style.width = w + "px";
+    overlay.style.height = h + "px";
+    overlay.style.display = "block";
+
+    const ctx = overlay.getContext("2d");
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = "#0b1220";
+    ctx.fillRect(0, 0, w, h);
+
+    // Subukang i-extract ang matching RGB colors ng mga napiling rows mula sa base canvas
+    const selectedColors = Array.from(selectedSet).map(idx => rows[idx] ? extractRowColor(rows[idx]) : null).filter(Boolean);
+    const rgbTargets = [];
+    selectedColors.forEach(c => {
+      const tmp = document.createElement("div");
+      tmp.style.color = c;
+      document.body.appendChild(tmp);
+      const comp = window.getComputedStyle(tmp).color;
+      document.body.removeChild(tmp);
+      const m = comp.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/i);
+      if (m) rgbTargets.push([Number(m[1]), Number(m[2]), Number(m[3])]);
+    });
+
+    try {
+      const srcCtx = canvas.getContext("2d");
+      const sw = canvas.width;
+      const sh = canvas.height;
+      if (srcCtx && sw > 0 && sh > 0 && rgbTargets.length > 0) {
+        const img = srcCtx.getImageData(0, 0, sw, sh);
+        const outImg = ctx.createImageData(sw, sh);
+        const d = img.data;
+        const o = outImg.data;
+        const tol = 14;
+
+        for (let i = 0; i < d.length; i += 4) {
+          const r = d[i], g = d[i + 1], b = d[i + 2], a = d[i + 3];
+          if (a < 32) continue;
+          // Mas mahigpit na grid/axis at series color matching para walang sumamang ibang linya
+          const isAxisOrGrid = (Math.abs(r - g) <= 4 && Math.abs(g - b) <= 4 && r >= 35 && r <= 68);
+          const matchesSeries = rgbTargets.some(([tr, tg, tb]) => {
+            const dist = Math.hypot(r - tr, g - tg, b - tb);
+            return dist <= tol;
+          });
+          if (matchesSeries || isAxisOrGrid) {
+            o[i] = r;
+            o[i + 1] = g;
+            o[i + 2] = b;
+            o[i + 3] = a;
+          }
+        }
+
+        const tempCanvas = document.createElement("canvas");
+        tempCanvas.width = sw;
+        tempCanvas.height = sh;
+        tempCanvas.getContext("2d").putImageData(outImg, 0, 0);
+        ctx.drawImage(tempCanvas, 0, 0, w, h);
+        return;
+      }
+    } catch (e) {}
+
+    // Fallback kung naka-block ang getImageData: ipakita ang label ng mga napiling series sa overlay
+    ctx.fillStyle = "#38bdf8";
+    ctx.font = "12px monospace";
+    const labels = Array.from(selectedSet).map(idx => {
+      const c = rows[idx] ? (rows[idx].querySelector("td, span, div") || rows[idx]) : null;
+      return (c ? c.textContent : "").trim().replace(/\s+/g, " ");
+    }).filter(Boolean);
+    ctx.fillText("Filtered series: " + labels.join(", "), 12, 22);
+  }
+
+  function syncCardState(hostEl, rows, selectedSet) {
+    const hasSelection = selectedSet.size > 0;
+    rows.forEach((r, idx) => {
+      const isSel = selectedSet.has(idx);
+      r.classList.toggle("noc-series-selected", isSel);
+      r.classList.toggle("noc-series-unselected-when-filtering", hasSelection && !isSel);
+    });
+    renderIsolatedCanvas(hostEl, rows, selectedSet);
+  }
+
+  function wireHostCards() {
+    document.querySelectorAll(".noc-host-click-bar, .noc-host-jump-wrap, .noc-host-filter-wrap, #nocSeriesFilterBar").forEach(el => el.remove());
+
+    const hosts = findHostContainers();
+    hosts.forEach(hostEl => {
+      hostEl.classList.add("noc-zbx-card-even");
+      if (hostEl.parentElement && window.getComputedStyle(hostEl.parentElement).display === "grid") {
+        hostEl.parentElement.style.gridAutoRows = "1fr";
+        hostEl.parentElement.style.alignItems = "stretch";
+      }
+
+      hideMinColumn(hostEl);
+
+      const rows = getSeriesRowsInHost(hostEl);
+      if (!rows.length) return;
+
+      const tableEl = rows[0].closest("table");
+      if (tableEl && tableEl.parentElement && !tableEl.parentElement.classList.contains("noc-zbx-series-scroll")) {
+        const box = document.createElement("div");
+        box.className = "noc-zbx-series-scroll";
+        tableEl.parentElement.insertBefore(box, tableEl);
+        box.appendChild(tableEl);
+      }
+
+      if (!hostSelectedIndices.has(hostEl)) {
+        hostSelectedIndices.set(hostEl, new Set());
+      }
+      const selectedSet = hostSelectedIndices.get(hostEl);
+
+      const seriesTh = Array.from(hostEl.querySelectorAll("th, div, span")).find(
+        el => (el.textContent || "").trim().startsWith("Series")
+      );
+      let resetLink = hostEl.querySelector(".noc-series-reset-link");
+      if (seriesTh && !resetLink) {
+        resetLink = document.createElement("span");
+        resetLink.className = "noc-series-reset-link";
+        resetLink.textContent = "Show all";
+        resetLink.style.display = "none";
+        resetLink.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          selectedSet.clear();
+          syncCardState(hostEl, getSeriesRowsInHost(hostEl), selectedSet);
+          resetLink.style.display = "none";
+        });
+        seriesTh.appendChild(resetLink);
+      }
+
+      rows.forEach((r, idx) => {
+        r.dataset.nocSeriesIdx = String(idx);
+        if (r.dataset.nocStrictWired === "1") return;
+        r.dataset.nocStrictWired = "1";
+        r.classList.add("noc-series-row-btn");
+
+        r.addEventListener("click", (ev) => {
+          const curIdx = Number(r.dataset.nocSeriesIdx);
+          if (selectedSet.has(curIdx)) {
+            selectedSet.delete(curIdx);
+          } else {
+            selectedSet.add(curIdx);
+          }
+
+          const inner = r.querySelector("button, a, td") || r;
+          if (!ev.__nocReplayed && inner && inner !== r && typeof inner.click === "function") {
+            const replayEv = new MouseEvent("click", { bubbles: true });
+            replayEv.__nocReplayed = true;
+            inner.dispatchEvent(replayEv);
+          }
+
+          setTimeout(() => {
+            const freshRows = getSeriesRowsInHost(hostEl);
+            syncCardState(hostEl, freshRows, selectedSet);
+            if (resetLink) {
+              resetLink.style.display = selectedSet.size > 0 ? "inline" : "none";
+            }
+          }, 60);
+        });
+      });
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => setTimeout(wireHostCards, 150));
+  } else {
+    setTimeout(wireHostCards, 150);
+  }
+
+  document.addEventListener("click", (ev) => {
+    if (ev.target && ev.target.closest(".noc-series-row-btn, .noc-series-reset-link")) return;
+    setTimeout(wireHostCards, 250);
+  });
+})();
+</script>
+
+
+<script>
+(function() {
+  if (window.__nocDirectSeriesHook) return;
+  window.__nocDirectSeriesHook = true;
+
+  // Kapag may napiling series indices sa host card, salain ang series_list bago i-draw
+  const origDraw = window.drawZabbixGraph || window.renderZabbixGraph || null;
+  if (typeof origDraw === "function") {
+    const wrapped = function(payload, ...rest) {
+      try {
+        const selected = window.__nocActiveSeriesFilter || null;
+        if (selected && selected.size > 0 && payload && Array.isArray(payload.series_list)) {
+          payload.series_list = payload.series_list.filter((_, idx) => selected.has(idx));
+        }
+      } catch (e) {}
+      return origDraw.call(this, payload, ...rest);
+    };
+    if (window.drawZabbixGraph === origDraw) window.drawZabbixGraph = wrapped;
+    if (window.renderZabbixGraph === origDraw) window.renderZabbixGraph = wrapped;
+  }
+
+  // I-sync ang Chart.js datasets kung available
+  document.addEventListener("click", () => {
+    setTimeout(() => {
+      document.querySelectorAll("canvas").forEach(cv => {
+        if (cv.classList.contains("noc-graph-mask-overlay")) return;
+        const card = cv.closest(".noc-zbx-card-even") || cv.parentElement;
+        if (!card) return;
+        const selectedRows = Array.from(card.querySelectorAll("tr.noc-series-selected"));
+        const overlay = card.querySelector(".noc-graph-mask-overlay");
+        if (overlay) overlay.style.display = "none";
+
+        if (window.Chart && typeof window.Chart.getChart === "function") {
+          const ch = window.Chart.getChart(cv);
+          if (ch && ch.data && Array.isArray(ch.data.datasets)) {
+            if (!selectedRows.length) {
+              ch.data.datasets.forEach((ds, i) => {
+                ds.hidden = false;
+                if (typeof ch.setDatasetVisibility === "function") ch.setDatasetVisibility(i, true);
+              });
+            } else {
+              const labels = selectedRows.map(r => ((r.querySelector("td, span, div") || r).textContent || "").trim().toLowerCase());
+              ch.data.datasets.forEach((ds, i) => {
+                const dLbl = String(ds.label || "").trim().toLowerCase();
+                const ok = labels.some(l => l.includes(dLbl) || dLbl.includes(l));
+                ds.hidden = !ok;
+                if (typeof ch.setDatasetVisibility === "function") ch.setDatasetVisibility(i, ok);
+              });
+            }
+            ch.update();
+          }
+        }
+      });
+    }, 80);
+  });
+})();
+</script>
+
+<script>
+(function() {
+  if (window.__nocIpPortMasked) return;
+  window.__nocIpPortMasked = true;
+
+  const ipPortRegex = /\b(?:\d{1,3}\.){3}\d{1,3}(?::\d{2,5})?\b/g;
+  const portPathRegex = /(?:^|\s):\d{2,5}(?:\/[^\s)]*)?/g;
+
+  function cardSlug(card) {
+const titleEl = card.querySelector("h1, h2, h3, h4, .title, [class*'title'], strong");
+const raw = (titleEl ? titleEl.textContent : "service") || "service";
+const slug = raw.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+const adguardMap = {
+  "mikrotik-router": "home-router.example.local",
+  "tp-link-device": "home-switch.example.local",
+  "ibgp-routing": "home-ibgp.example.local",
+  "1st-node": "primary-node.example.local",
+  "2nd-node": "secondary-node.example.local",
+  "quorum-node": "quorum-node.example.local",
+  "ai-node": "home-aikvm.example.local",
+  "proxmox-backup-server": "home-backup.example.local",
+  "backup-node": "backup-node.example.local",
+  "primary-dns": "home-primary.example.local",
+  "secondary-dns": "home-secondary.example.local",
+  "raptorcache": "home-cache.example.local",
+  "frr-status-for-primary-dns": "home-primary.example.local",
+  "frr-status-for-secondary-dns": "home-secondary.example.local",
+  "adguard-sync": "home-dnssync.example.local",
+  "openmediavault": "home-storage.example.local",
+  "portainer": "home-storage.example.local",
+  "filebrowser": "home-storage.example.local",
+  "jellyfin-media-server": "home-storage.example.local",
+  "immich-server": "home-storage.example.local",
+  "qbittorrent": "home-storage.example.local",
+  "aria2": "home-storage.example.local",
+  "ansible-semaphore": "home-iac.example.local",
+  "open-webui": "home-chatai.example.local",
+  "n8n-infra": "home-n8n.example.local",
+  "n8n-ai-gpu-stabilizer": "home-aimanager.example.local",
+  "ollama-check": "home-slms.example.local",
+  "ollama-gpu-temp-check": "home-aiui.example.local",
+  "wazuh-manager": "home-endpoint.example.local",
+  "suricata-lite": "home-protection.example.local",
+  "suricata-rules": "home-protection.example.local",
+  "clamav-clients": "home-antivirus.example.local",
+  "clamav-files": "home-antivirus.example.local",
+  "crowdsec": "home-guard.example.local",
+  "opencanary": "home-honeypot.example.local",
+  "meshcentral": "home-kvm.example.local",
+  "1st-server-vpro": "primary-server.example.local",
+  "2nd-server-vpro": "secondary-server.example.local",
+  "zabbix-monitoring": "home-monitor.example.local",
+  "ups-peanut": "home-ups.example.local",
+  "rsyslog": "home-syslog.example.local",
+  "home-dashboard": "home-dashboard.example.local"
+};
+return adguardMap[slug] || ((slug || "service") + ".example.local");
+}}
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => setTimeout(maskCardAddresses, 150));
+  } else {
+    setTimeout(maskCardAddresses, 150);
+  }
+})();
+</script>
+
+<script>
+(function() {
+  window.__nocSvcMap = window.__nocSvcMap || {};
+
+  function applySvcState() {
+    const map = window.__nocSvcMap || {};
+    Object.entries(map).forEach(([svcId, info]) => {
+      if (!info || typeof info.online !== "boolean") return;
+      const isOnline = info.online;
+      document.querySelectorAll("article.card, .card, [class*='card']").forEach(card => {
+        const hasId =
+          card.getAttribute("data-svc-id") === svcId ||
+          (card.innerHTML || "").includes(svcId) ||
+          (svcId === "qbittorrent-home-storage" && (card.innerText || "").toLowerCase().includes("torrent download management"));
+        if (!hasId) return;
+
+        card.setAttribute("data-online", String(isOnline));
+        let badge = card.querySelector(".noc-svc-status");
+        if (!badge) {
+          badge = document.createElement("span");
+          badge.className = "noc-svc-status";
+          badge.style.cssText = "margin-left:auto;font-size:11px;padding:2px 7px;border-radius:999px;border:1px solid;";
+          const top = card.querySelector(".card-top") || card.firstElementChild;
+          if (top) top.appendChild(badge);
+        }
+        const ms = (info.latency_ms !== undefined && info.latency_ms !== null) ? ` · ${info.latency_ms}ms` : "";
+        badge.textContent = isOnline ? "Online" : "Offline";
+        badge.style.color = isOnline ? "#34d399" : "#f87171";
+        badge.style.borderColor = isOnline ? "rgba(16,185,129,0.35)" : "rgba(248,113,113,0.35)";
+        badge.style.background = isOnline ? "rgba(16,185,129,0.10)" : "rgba(248,113,113,0.10)";
+      });
+    });
+
+    if (typeof window.scanNocCounts === "function") {
+      try { window.scanNocCounts(); } catch (_) {}
+    }
+    if (typeof applyCardFilters === "function") {
+      try { applyCardFilters(); } catch (_) {}
+    }
+    const activeFilterBtn = document.querySelector("#dashInteractiveBar button[data-sfilter][style*='#f59e0b'], #dashInteractiveBar button[data-sfilter].active");
+    if (activeFilterBtn) {
+      activeFilterBtn.click();
+    }
+  }
+
+  const origFetch = window.fetch;
+  if (typeof origFetch === "function" && !window.__nocFetchSvcHooked) {
+    window.__nocFetchSvcHooked = true;
+    window.fetch = async function(...args) {
+      const res = await origFetch.apply(this, args);
+      const url = typeof args[0] === "string" ? args[0] : (args[0] && args[0].url) || "";
+      if (url.includes("/api/telemetry")) {
+        try {
+          const data = await res.clone().json();
+          if (data && data.services) {
+            window.__nocSvcMap = data.services;
+            setTimeout(applySvcState, 30);
+          }
+        } catch (_) {}
+      }
+      return res;
+    };
+  }
+
+  const secBox = document.getElementById("sectionsContainer");
+  if (secBox && !window.__nocSecBoxObs) {
+    window.__nocSecBoxObs = new MutationObserver(() => setTimeout(applySvcState, 20));
+    window.__nocSecBoxObs.observe(secBox, { childList: true, subtree: true });
+  }
+
+  setTimeout(applySvcState, 250);
+})();
+</script>
+
+
+
+
+<script>
+(function() {
+  if (window.__nocEmptyLeftPillFixed) return;
+  window.__nocEmptyLeftPillFixed = true;
+
+  function cleanEmptyLeftPills() {
+    document.querySelectorAll(".noc-svc-status").forEach(badge => {
+      let prev = badge.previousElementSibling;
+      while (prev) {
+        const txt = (prev.textContent || "").trim();
+        const isTinyEmptyPill =
+          !txt &&
+          prev.tagName === "SPAN" &&
+          !prev.classList.contains("noc-svc-status") &&
+          prev.getBoundingClientRect().width <= 60;
+        if (isTinyEmptyPill) {
+          prev.remove();
+        }
+        prev = prev.previousElementSibling;
+      }
+
+      const parent = badge.parentElement;
+      if (parent) {
+        Array.from(parent.children).forEach(el => {
+          if (el !== badge && el.tagName === "SPAN" && !(el.textContent || "").trim()) {
+            el.style.display = "none";
+          }
+        });
+      }
+    });
+  }
+
+  const obs = new MutationObserver(() => setTimeout(cleanEmptyLeftPills, 20));
+  obs.observe(document.body || document.documentElement, { childList: true, subtree: true });
+  setTimeout(cleanEmptyLeftPills, 150);
+  setTimeout(cleanEmptyLeftPills, 600);
+})();
+</script>
+
+<script>
+(function() {
+  if (window.__nocEmptyPillPurge) return;
+  window.__nocEmptyPillPurge = true;
+
+  function purgeEmptyPills() {
+    document.querySelectorAll("article.card, .card, [class*='card']").forEach(card => {
+      card.querySelectorAll("span, a, div, button").forEach(el => {
+        if (el.classList.contains("noc-svc-status")) return;
+        if (el.closest(".icon-box, .actions")) return;
+        const txt = (el.textContent || "").replace(/\s+/g, "").trim();
+        const r = el.getBoundingClientRect();
+        if (!txt && r.width > 0 && r.width <= 80 && r.height > 0 && r.height <= 36) {
+          el.remove();
+        }
+      });
+    });
+  }
+
+  const mo = new MutationObserver(() => setTimeout(purgeEmptyPills, 25));
+  mo.observe(document.body || document.documentElement, { childList: true, subtree: true });
+  setTimeout(purgeEmptyPills, 150);
+  setTimeout(purgeEmptyPills, 600);
+})();
+</script>
+
+<script>
+(function() {
+  if (window.__nocOmitTargetsOnline) return;
+  window.__nocOmitTargetsOnline = true;
+
+  function hideTargetAndOnlineCounters() {
+    ["nocTotalCount", "nocOnlineCount", "nocOfflineCount"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.remove();
+    });
+
+    document.querySelectorAll("span, div, small").forEach(el => {
+      if (el.children.length > 0) return;
+      const t = (el.textContent || "").trim();
+      if (/^TARGETS\s*:/i.test(t) || /^ONLINE\s*:/i.test(t) || /^ALERT\/DOWN\s*:/i.test(t)) {
+        el.remove();
+      }
+    });
+
+    const bottomMetrics = document.getElementById("nocBottomMetrics");
+    if (bottomMetrics) {
+      const cleaned = (bottomMetrics.textContent || "")
+        .replace(/TARGETS\s*:\s*\S+/gi, "")
+        .replace(/ONLINE\s*:\s*\S+/gi, "")
+        .replace(/ALERT\/DOWN\s*:\s*\S+/gi, "")
+        .replace(/\|\s*\|/g, "|")
+        .replace(/^\s*\|\s*|\s*\|\s*$/g, "")
+        .trim();
+      bottomMetrics.textContent = cleaned;
+      if (!cleaned) bottomMetrics.style.display = "none";
+    }
+  }
+
+  const obs = new MutationObserver(() => setTimeout(hideTargetAndOnlineCounters, 30));
+  obs.observe(document.body || document.documentElement, { childList: true, subtree: true });
+  setTimeout(hideTargetAndOnlineCounters, 150);
+  setTimeout(hideTargetAndOnlineCounters, 700);
+})();
+</script>
+
+
+
+
+
+
+
+
+
+<!-- NOC_STATUS_REMOVED_START -->
+<script>
+(function() {
+  if (window.__nocStatusRemoved) return;
+  window.__nocStatusRemoved = true;
+
+  function stripStatusAndChecking() {
+    // Tanggalin ang Checking pill / chip / modal kung meron
+    ["nocCheckingCardChip", "nocModalCheckBadge", "nocCheckModal", "nocCheckingAnimStyle", "nocCleanStatusStyle", "nocAutoSyncProgressStyle"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.remove();
+    });
+
+    // Tanggalin ang per-card status badges sa Service & Node Directory cards
+    document.querySelectorAll("article.card, .card, [class*='card']").forEach(card => {
+      // Huwag galawin ang top Core Infrastructure Telemetry cards kung may ONLINE/ms doon
+      if (card.closest("[class*='telemetry'], #coreTelemetry, .telemetry-grid")) return;
+      card.querySelectorAll(".noc-svc-status").forEach(b => b.remove());
+      card.querySelectorAll("span").forEach(sp => {
+        if (sp.closest(".icon-box, .actions, button, a")) return;
+        const t = (sp.textContent || "").trim().toLowerCase();
+        if (t === "online" || t === "offline" || t === "initializing" || t === "checking" || t === "ready" || t === "synced") {
+          sp.remove();
+        }
+      });
+    });
+
+    // Tanggalin din ang Checking/Ready/Synced chip sa tabi ng NOC MONITOR LIVE
+    document.querySelectorAll("button, span").forEach(el => {
+      if (el.closest("button, a") && el.tagName === "SPAN") return;
+      const t = (el.textContent || "").trim().toLowerCase();
+      if (t === "checking" || t === "ready" || t === "synced") {
+        const inNocBar = el.closest("#dashInteractiveBar") || (el.parentElement && (el.parentElement.textContent || "").toLowerCase().includes("noc monitor live"));
+        if (inNocBar) el.remove();
+      }
+    });
+  }
+
+  const mo = new MutationObserver(() => setTimeout(stripStatusAndChecking, 30));
+  mo.observe(document.body || document.documentElement, { childList: true, subtree: true });
+  setTimeout(stripStatusAndChecking, 100);
+  setTimeout(stripStatusAndChecking, 500);
+  setTimeout(stripStatusAndChecking, 1500);
+})();
+</script>
+<!-- NOC_STATUS_REMOVED_END -->
+
+
+
+
+
+<!-- NOC_MOBILE_RESPONSIVE_START -->
+<style id="nocMobileResponsiveStyle">
+  /* Base Container Padding */
+  body {
+    overflow-x: hidden !important;
+  }
+  
+  /* Top Telemetry Grid Responsive */
+  .telemetry-grid, [class*='telemetry'] {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)) !important;
+    gap: 12px !important;
+  }
+
+  /* Filter Buttons Horizontal Scroll sa Mobile */
+  .filter-container, [class*='filter'] {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    padding-bottom: 8px !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .filter-container::-webkit-scrollbar {
+    display: none;
+  }
+  .filter-container button, [class*='filter'] button {
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+  }
+
+  /* Service Directory Grid Auto-fit */
+  main .grid, .directory-grid, [class*='directory'] {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)) !important;
+    gap: 14px !important;
+  }
+
+  /* Media Queries para sa Mobile Devices (< 768px) */
+  @media (max-width: 767px) {
+    header, nav, .top-bar {
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 12px !important;
+    }
+
+    header div, .header-actions {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      width: 100% !important;
+      gap: 8px !important;
+    }
+
+    header input[type="search"], header input {
+      width: 100% !important;
+      max-width: 100% !important;
+    }
+
+    .card, article.card {
+      padding: 14px !important;
+    }
+
+    .card .actions, article.card .actions {
+      display: flex !important;
+      gap: 8px !important;
+    }
+
+    .card .actions a, .card .actions button {
+      flex: 1 !important;
+      text-align: center !important;
+      padding: 8px 10px !important;
+      font-size: 13px !important;
+    }
+  }
+</style>
+<!-- NOC_MOBILE_RESPONSIVE_END -->
+
+
+
+<!-- NOC_ZABBIX_MOBILE_START -->
+<style id="nocZabbixMobileStyle">
+  @media (max-width: 768px) {
+    /* Full-width Modal Overlay sa Mobile */
+    [id*="zabbix" i], [class*="zabbix" i] {
+      left: 0 !important;
+      right: 0 !important;
+      top: 0 !important;
+      bottom: 0 !important;
+      width: 100vw !important;
+      max-width: 100vw !important;
+      height: 100vh !important;
+      padding: 12px !important;
+      border-radius: 0 !important;
+      box-sizing: border-box !important;
+    }
+
+    /* Stacked Host Selectors & Touch Inputs */
+    [id*="zabbix" i] select, [class*="zabbix" i] select,
+    [id*="zabbix" i] input, [class*="zabbix" i] input {
+      width: 100% !important;
+      min-height: 44px !important;
+      font-size: 15px !important;
+      margin-bottom: 8px !important;
+      padding: 8px 12px !important;
+    }
+
+    /* Scrollable Horizontal Pill Filters */
+    [id*="zabbix" i] [class*="filter" i], [class*="zabbix" i] [class*="filter" i],
+    [id*="zabbix" i] [class*="series" i], [class*="zabbix" i] [class*="series" i] {
+      display: flex !important;
+      flex-wrap: nowrap !important;
+      overflow-x: auto !important;
+      gap: 10px !important;
+      padding: 6px 0 10px 0 !important;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    /* Easy-Tap Touch Buttons */
+    [id*="zabbix" i] button, [class*="zabbix" i] button {
+      min-height: 42px !important;
+      padding: 8px 14px !important;
+      font-size: 14px !important;
+      flex-shrink: 0 !important;
+      border-radius: 8px !important;
+    }
+
+    /* Responsive Graph Display */
+    [id*="zabbix" i] canvas, [class*="zabbix" i] canvas,
+    [id*="zabbix" i] svg, [class*="zabbix" i] svg {
+      width: 100% !important;
+      min-height: 240px !important;
+    }
+  }
+</style>
+<script>
+(function() {
+  if (window.__nocZabbixForceWired) return;
+  window.__nocZabbixForceWired = true;
+
+  function fixZabbixMobileDOM() {
+    if (window.innerWidth > 768) return;
+    const modals = document.querySelectorAll("[id*='zabbix' i], [class*='zabbix' i]");
+    modals.forEach(m => {
+      const parent = m.parentElement;
+      if (parent && parent.style.display !== "none") {
+        m.style.setProperty("width", "100vw", "important");
+        m.style.setProperty("max-width", "100vw", "important");
+      }
+    });
+  }
+
+  window.addEventListener("resize", fixZabbixMobileDOM);
+  document.addEventListener("click", () => setTimeout(fixZabbixMobileDOM, 100), true);
+  setTimeout(fixZabbixMobileDOM, 300);
+})();
+</script>
+<!-- NOC_ZABBIX_MOBILE_END -->
+
+<!-- NOC_RESTORE_SSH_START -->
+<style id="nocRestoreSshStyle">
+  .card .actions,
+  article.card .actions,
+  [class*="card"] .actions,
+  .card .card-actions,
+  article.card .card-actions {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 8px !important;
+    overflow: visible !important;
+    max-height: none !important;
+  }
+
+  .card .actions a,
+  .card .actions button,
+  article.card .actions a,
+  article.card .actions button,
+  [class*="card"] .actions a,
+  [class*="card"] .actions button,
+  .noc-ssh-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+
+  .noc-ssh-btn {
+    padding: 6px 10px;
+    border-radius: 7px;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    background: rgba(15, 23, 42, 0.75);
+    color: #7dd3fc;
+    font-size: 12px;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .noc-ssh-btn:hover {
+    background: rgba(56, 189, 248, 0.16);
+    border-color: rgba(56, 189, 248, 0.65);
+  }
+</style>
+<script>
+(function() {
+  if (window.__nocRestoreSshWired) return;
+  window.__nocRestoreSshWired = true;
+
+  function guessHostFromCard(card) {
+    const text = card.innerText || "";
+    const hostMatch = text.match(/[a-z0-9-]+\.internal/i);
+    if (hostMatch) return hostMatch[0].toLowerCase();
+    const ipMatch = text.match(/\b(?:10|172\.(?:1[6-9]|2\d|3[01])|192\.168)\.\d{1,3}\.\d{1,3}\b/);
+    if (ipMatch) return ipMatch[0];
+    return "";
+  }
+
+  function ensureSshOnCards() {
+    const cards = document.querySelectorAll("article.card, .card, [class*='card']");
+    cards.forEach(card => {
+      if (card.closest("[class*='telemetry'], #coreTelemetry, .telemetry-grid")) return;
+
+      // 1. I-unhide ang kahit anong existing SSH button/link
+      card.querySelectorAll("a, button").forEach(el => {
+        const label = (el.textContent || "").trim().toLowerCase();
+        if (label === "ssh" || label.startsWith("ssh ")) {
+          el.style.removeProperty("display");
+          el.style.setProperty("display", "inline-flex", "important");
+          el.style.setProperty("visibility", "visible", "important");
+          el.style.setProperty("opacity", "1", "important");
+        }
+      });
+
+      // 2. Kung may .actions container pero walang SSH button at may internal host/IP, idagdag ito
+      const actions = card.querySelector(".actions, .card-actions");
+      if (!actions) return;
+
+      const hasSsh = Array.from(actions.querySelectorAll("a, button")).some(el => {
+        return (el.textContent || "").trim().toLowerCase().includes("ssh");
+      });
+      if (hasSsh) return;
+
+      const targetHost = guessHostFromCard(card);
+      if (!targetHost) return;
+
+      const sshBtn = document.createElement("button");
+      sshBtn.type = "button";
+      sshBtn.className = "noc-ssh-btn";
+      sshBtn.textContent = "SSH";
+      sshBtn.title = "Copy SSH command for " + targetHost;
+      sshBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const cmd = "ssh " + targetHost;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(cmd).catch(() => {});
+        }
+        const orig = sshBtn.textContent;
+        sshBtn.textContent = "Copied";
+        setTimeout(() => { sshBtn.textContent = orig; }, 1100);
+      });
+
+      const copyBtn = Array.from(actions.querySelectorAll("button, a")).find(el => {
+        return (el.textContent || "").trim().toLowerCase() === "copy";
+      });
+      if (copyBtn) {
+        actions.insertBefore(sshBtn, copyBtn);
+      } else {
+        actions.appendChild(sshBtn);
+      }
+    });
+  }
+
+  const mo = new MutationObserver(() => setTimeout(ensureSshOnCards, 40));
+  mo.observe(document.body || document.documentElement, { childList: true, subtree: true });
+  setTimeout(ensureSshOnCards, 150);
+  setTimeout(ensureSshOnCards, 600);
+})();
+</script>
+<!-- NOC_RESTORE_SSH_END -->
+
+
+
+<!-- NOC_FILTER_FIX_START -->
+<style id="nocFilterFixStyle">
+  /* Siguraduhing flexible at hindi napuputol ang mga filter pill */
+  .filter-container,
+  [class*="filter"] {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 8px 10px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    overflow: visible !important;
+    padding-right: 12px !important;
+    padding-bottom: 4px !important;
+  }
+
+  /* Sa maliliit na screen o mobile, payagan ang smooth horizontal swipe nang walang cut-off */
+  @media (max-width: 991px) {
+    .filter-container,
+    [class*="filter"] {
+      flex-wrap: nowrap !important;
+      overflow-x: auto !important;
+      padding-right: 24px !important;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .filter-container::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .filter-container button,
+  [class*="filter"] button {
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+    box-sizing: border-box !important;
+  }
+</style>
+<!-- NOC_FILTER_FIX_END -->
+
+<!-- NOC_UNIFY_SSH_COLOR_START -->
+<style id="nocUnifySshColorStyle">
+  .noc-ssh-locked {
+    color: #7dd3fc !important;
+    border: 1px solid rgba(56, 189, 248, 0.35) !important;
+    background: rgba(15, 23, 42, 0.80) !important;
+    background-color: rgba(15, 23, 42, 0.80) !important;
+    font-weight: 500 !important;
+    box-shadow: none !important;
+  }
+
+  .noc-ssh-locked:hover {
+    color: #bae6fd !important;
+    border-color: rgba(56, 189, 248, 0.65) !important;
+    background: rgba(56, 189, 248, 0.16) !important;
+    background-color: rgba(56, 189, 248, 0.16) !important;
+  }
+</style>
+<script>
+(function() {
+  if (window.__nocLockSshStyleWired) return;
+  window.__nocLockSshStyleWired = true;
+
+  function lockAllSshButtons() {
+    document.querySelectorAll("a, button").forEach(el => {
+      const label = (el.textContent || "").trim().toLowerCase();
+      if (label === "ssh" || label.startsWith("ssh ") || el.dataset.wasSsh === "1") {
+        el.dataset.wasSsh = "1";
+        el.classList.add("noc-ssh-locked");
+        el.style.setProperty("color", "#7dd3fc", "important");
+        el.style.setProperty("border", "1px solid rgba(56, 189, 248, 0.35)", "important");
+        el.style.setProperty("background", "rgba(15, 23, 42, 0.80)", "important");
+        el.style.setProperty("background-color", "rgba(15, 23, 42, 0.80)", "important");
+        el.style.setProperty("font-weight", "500", "important");
+        el.style.setProperty("box-shadow", "none", "important");
+      }
+    });
+  }
+
+  const mo = new MutationObserver(() => setTimeout(lockAllSshButtons, 30));
+  mo.observe(document.body || document.documentElement, { childList: true, subtree: true });
+  setTimeout(lockAllSshButtons, 150);
+  setTimeout(lockAllSshButtons, 600);
+})();
+</script>
+<!-- NOC_UNIFY_SSH_COLOR_END -->
+
+<!-- NOC_SEARCH_INPUT_FIX_START -->
+<style id="nocSearchInputFixStyle">
+  input[type="search"],
+  input[placeholder*="Search" i],
+  #searchInput,
+  #searchBox {
+    min-width: 240px !important;
+    width: auto !important;
+    padding-right: 14px !important;
+    box-sizing: border-box !important;
+    text-overflow: ellipsis;
+  }
+
+  @media (max-width: 767px) {
+    input[type="search"],
+    input[placeholder*="Search" i],
+    #searchInput,
+    #searchBox {
+      min-width: 0 !important;
+      width: 100% !important;
+      max-width: 100% !important;
+    }
+  }
+</style>
+<!-- NOC_SEARCH_INPUT_FIX_END -->
+
+
+
+
+
+
+
+<!-- NOC_ADGUARD_STATS_START -->
+<style id="nocAdguardStatsStyle">
+  .noc-pmx-meta,
+  .noc-ag-meta,
+  .noc-mt-meta {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 2px !important;
+    width: 100% !important;
+    flex-basis: 100% !important;
+    margin: 6px 0 10px 0 !important;
+    padding: 0 !important;
+    font-size: 11.5px !important;
+    line-height: 1.4 !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    font-variant-numeric: tabular-nums !important;
+    position: static !important;
+    float: none !important;
+  }
+  .noc-stat-line {
+    display: block !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+  }
+  .noc-c-cpu { color: #86efac !important; }
+  .noc-c-ram { color: #7dd3fc !important; }
+  .noc-c-vm  { color: #fcd34d !important; }
+  .noc-c-blk { color: #86efac !important; }
+  .noc-c-qry { color: #7dd3fc !important; }
+  .noc-c-upt { color: #fcd34d !important; }
+  .noc-svc-status,
+  .svc-live-badge,
+  .card .badge,
+  .card .status-pill,
+  .card .status-badge,
+  article .badge,
+  article .status-pill,
+  article .status-badge {
+    display: none !important;
+  }
+</style>
+<script>
+(function() {
+  if (window.__nocStatsCleanV8) return;
+  window.__nocStatsCleanV8 = true;
+
+  let lastPayload = null;
+  let applying = false;
+  let polling = false;
+
+  function fmt(n) {
+    return Number(n || 0).toLocaleString("en-US");
+  }
+
+  function cleanBadges() {
+    document.querySelectorAll(".noc-svc-status, .svc-live-badge").forEach(el => {
+      el.textContent = "";
+      el.style.setProperty("display", "none", "important");
+    });
+    document.querySelectorAll("span, div, small").forEach(el => {
+      if (el.closest(".noc-ag-meta, .noc-pmx-meta, .noc-mt-meta")) return;
+      if (el.children.length === 0 && (el.textContent || "").trim().toLowerCase() === "online") {
+        const cls = (el.className || "").toLowerCase();
+        if (cls.includes("badge") || cls.includes("status") || cls.includes("pill") || el.tagName === "SPAN") {
+          el.style.setProperty("display", "none", "important");
+        }
+      }
+    });
+  }
+
+  function findActualCard(el) {
+    let cur = el;
+    while (cur && cur !== document.body) {
+      if (cur.matches && cur.matches("article, .card, [class*='card']")) {
+        const txt = cur.innerText || "";
+        if (txt.includes("Web UI") && txt.includes("SSH")) {
+          return cur;
+        }
+      }
+      cur = cur.parentElement;
+    }
+    return null;
+  }
+
+  function insertBeforeActions(card, metaEl) {
+    const actionRow = Array.from(card.children).find(ch =>
+      ch.textContent && ch.textContent.includes("Web UI") && ch.textContent.includes("SSH")
+    );
+    if (actionRow) {
+      card.insertBefore(metaEl, actionRow);
+    } else {
+      card.appendChild(metaEl);
+    }
+  }
+
+  function resolveDirectAdguardKey(card) {
+    const titleEl = card.querySelector("h1, h2, h3, h4, .title, .card-title");
+    const titleText = ((titleEl ? titleEl.textContent : "") || "").trim().toLowerCase();
+    const fullText = (card.innerText || "").toLowerCase();
+
+    if (titleText.includes("frr status")) return null;
+    if (titleText === "primary dns" || fullText.includes("primary-dns.example.local") || fullText.includes("192.0.2.3")) {
+      if (!fullText.includes("192.0.2.33")) return "primary";
+    }
+    if (titleText === "secondary dns" || fullText.includes("secondary-dns.example.local") || fullText.includes("192.0.2.33")) {
+      return "secondary";
+    }
+    return null;
+  }
+
+  function resolveProxmoxIp(card, pmxNodes) {
+    const fullText = (card.innerText || "").toLowerCase();
+    const entries = pmxNodes ? Object.entries(pmxNodes) : [];
+    for (const [ip, info] of entries) {
+      if (ip && fullText.includes(String(ip).toLowerCase())) return ip;
+      const nname = info && info.node_name ? String(info.node_name).toLowerCase() : "";
+      if (nname && fullText.includes(nname)) return ip;
+    }
+    for (const ip of ["192.0.2.2", "192.0.2.21", "192.0.2.32", "192.0.2.42"]) {
+      if (fullText.includes(ip)) return ip;
+    }
+    if (fullText.includes("1st-node") || fullText.includes("1st node") || fullText.includes("primary-node")) return "192.0.2.2";
+    if (fullText.includes("2nd-node") || fullText.includes("2nd node") || fullText.includes("secondary-node")) return "192.0.2.32";
+    if (fullText.includes("quorum-node") || fullText.includes("quorum node")) return "192.0.2.42";
+    if (fullText.includes("ai-node") || fullText.includes("ai node") || fullText.includes("home-ai")) return "192.0.2.21";
+    return null;
+  }
+
+  function isMikrotikCard(card) {
+    const txt = (card.innerText || "").toLowerCase();
+    return txt.includes("mikrotik") || txt.includes("hex r3") || txt.includes("192.0.2.1");
+  }
+
+  function applyStats(payload) {
+    if (applying) return;
+    applying = true;
+    try {
+      if (payload) lastPayload = payload;
+      cleanBadges();
+
+      document.querySelectorAll(".noc-ag-meta, .noc-pmx-meta, .noc-mt-meta").forEach(n => n.remove());
+
+      const agNodes = (lastPayload && lastPayload.adguard && lastPayload.adguard.nodes) || null;
+      const pmxNodes = (lastPayload && lastPayload.proxmox && lastPayload.proxmox.nodes) || null;
+      const mtStats = (lastPayload && lastPayload.mikrotik) || null;
+
+      const seenCards = new Set();
+      document.querySelectorAll("article, .card, [class*='card']").forEach(cand => {
+        if (cand.closest("[class*='telemetry'], #coreTelemetry, .telemetry-grid")) return;
+        const card = findActualCard(cand);
+        if (!card || seenCards.has(card)) return;
+        seenCards.add(card);
+
+        // MikroTik Node
+        if (mtStats && mtStats.ok && isMikrotikCard(card)) {
+          const meta = document.createElement("div");
+          meta.className = "noc-mt-meta";
+          meta.innerHTML =
+            `<span class="noc-stat-line noc-c-cpu">CPU: ${mtStats.cpu_pct}%</span>` +
+            `<span class="noc-stat-line noc-c-ram">RAM: ${mtStats.mem_pct}%</span>` +
+            `<span class="noc-stat-line noc-c-upt">Uptime: ${mtStats.uptime || 'n/a'}</span>`;
+          insertBeforeActions(card, meta);
+          return;
+        }
+
+        // AdGuard
+        if (agNodes) {
+          const key = resolveDirectAdguardKey(card);
+          if (key && agNodes[key] && agNodes[key].ok) {
+            const info = agNodes[key];
+            const meta = document.createElement("div");
+            meta.className = "noc-ag-meta";
+            meta.innerHTML =
+              `<span class="noc-stat-line noc-c-blk">Blocked: ${fmt(info.blocked)} (${info.blocked_pct}%)</span>` +
+              `<span class="noc-stat-line noc-c-qry">Queries: ${fmt(info.queries)}</span>`;
+            insertBeforeActions(card, meta);
+            return;
+          }
+        }
+
+        // Proxmox
+        if (pmxNodes) {
+          const ip = resolveProxmoxIp(card, pmxNodes);
+          if (ip && pmxNodes[ip] && pmxNodes[ip].ok) {
+            const info = pmxNodes[ip];
+            const cpuStr = info.cpu_pct != null ? `${info.cpu_pct}%` : "n/a";
+            const memStr = info.mem_pct != null ? `${info.mem_pct}%` : "n/a";
+            const vms = info.vms_running != null ? info.vms_running : 0;
+            const lxcs = info.lxcs_running != null ? info.lxcs_running : 0;
+            const meta = document.createElement("div");
+            meta.className = "noc-pmx-meta";
+            meta.innerHTML =
+              `<span class="noc-stat-line noc-c-cpu">CPU: ${cpuStr}</span>` +
+              `<span class="noc-stat-line noc-c-ram">RAM: ${memStr}</span>` +
+              `<span class="noc-stat-line noc-c-vm">VM/LXC: ${vms}/${lxcs}</span>`;
+            insertBeforeActions(card, meta);
+          }
+        }
+      });
+    } finally {
+      setTimeout(() => { applying = false; }, 120);
+    }
+  }
+
+  async function pollTelemetry() {
+    if (polling) return;
+    polling = true;
+    try {
+      const res = await fetch("/api/telemetry", { cache: "no-store" });
+      if (res.ok) {
+        const data = await res.json();
+        applyStats(data);
+        return;
+      }
+    } catch (_) {}
+    finally {
+      polling = false;
+    }
+    applyStats(lastPayload);
+  }
+
+  const mo = new MutationObserver((mutations) => {
+    if (applying) return;
+    const hasRealChange = mutations.some(m =>
+      Array.from(m.addedNodes || []).some(n => !(n.nodeType === 1 && n.classList && (n.classList.contains("noc-ag-meta") || n.classList.contains("noc-pmx-meta") || n.classList.contains("noc-mt-meta"))))
+    );
+    if (hasRealChange) {
+      setTimeout(() => applyStats(lastPayload), 100);
+    }
+  });
+  mo.observe(document.body || document.documentElement, { childList: true, subtree: true });
+  setTimeout(pollTelemetry, 200);
+  setInterval(pollTelemetry, 3000); // 3 seconds fast refresh!
+})();
+</script>
+<!-- NOC_ADGUARD_STATS_END -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script>
+window.closeAllRemoteWindow = function() {
+const m = document.getElementById("allRemoteModal");
+const fr = document.getElementById("allRemoteFrame");
+if (fr) fr.src = "about:blank";
+if (m) m.style.display = "none";
+};
+
+
+
+window.openAllRemoteWindow = function() {
+const m = document.getElementById("allRemoteModal");
+const tbody = document.getElementById("allRemoteTbody");
+const titleEl = document.getElementById("allRemoteTitle");
+if (!m || !tbody) return;
+
+const items = Array.isArray(window.__CALLIES_ITEMS__) ? window.__CALLIES_ITEMS__ : [];
+if (titleEl) titleEl.textContent = "All Remote Access (" + items.length + ")";
+
+const esc = (v) => String(v || "").replace(/[&<>"']/g, function(c) {
+return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+});
+
+tbody.innerHTML = items.map((it) => {
+const title = it.title || it.id || "Service";
+const ip = String(it.ip || "").split(":")[0].trim();
+const dom = String(it.domain || "").trim();
+const url = String(it.url || "").trim();
+const host = ip || dom;
+const ssh = it.ssh ? String(it.ssh).trim() : (host ? ("ssh root@" + host) : "");
+const qData = encodeURIComponent(JSON.stringify({title, ip, dom, url, ssh}));
+return (
+  '<tr class="all-rem-row" data-search="' + esc((title + " " + ip + " " + dom + " " + url + " " + ssh).toLowerCase()) +
+  '" data-has-url="' + (url ? "1" : "0") +
+  '" data-has-ssh="' + (ssh ? "1" : "0") + '">' +
+  '<td style="padding:8px 10px;border-bottom:1px solid #1e293b;vertical-align:top;font-size:12px;"><b>' + esc(title) + '</b><div style="color:#94a3b8;font-size:11px;margin-top:2px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all;">' + esc(ssh || "-") + '</div></td>' +
+  '<td style="padding:8px 10px;border-bottom:1px solid #1e293b;vertical-align:top;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;">' + esc(ip || "-") + '<div style="color:#94a3b8;font-size:11px;margin-top:2px;">' + esc(dom || "") + '</div></td>' +
+  '<td data-q="' + qData + '" style="padding:8px 10px;border-bottom:1px solid #1e293b;vertical-align:top;">' +
+  '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
+  (url ? '<button type="button" data-act="open" style="font-size:11px;padding:4px 8px;border-radius:6px;border:1px solid #0284c7;background:#0284c7;color:#fff;cursor:pointer;font-weight:600;">Browse</button>' : '') +
+  
+  (ssh ? '<button type="button" data-act="ssh" style="font-size:11px;padding:4px 8px;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#f8fafc;cursor:pointer;font-weight:600;">SSH</button>' : '') +
+  (ip ? '<button type="button" data-act="ip" style="font-size:11px;padding:4px 8px;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#f8fafc;cursor:pointer;font-weight:600;">IP</button>' : '') +
+  (dom ? '<button type="button" data-act="dom" style="font-size:11px;padding:4px 8px;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#f8fafc;cursor:pointer;font-weight:600;">.internal</button>' : '') +
+  '</div></td></tr>'
+);
+}).join("");
+
+m.style.display = "block";
+};
+
+(function bindAllRemoteEvents() {
+const qEl = document.getElementById("allRemoteQ");
+const fEl = document.getElementById("allRemoteFlt");
+const modalEl = document.getElementById("allRemoteModal");
+const toastEl = document.getElementById("allRemoteToast");
+const rngEl = document.getElementById("allRemoteHeightRange");
+const valEl = document.getElementById("allRemoteHeightVal");
+const frEl = document.getElementById("allRemoteFrame");
+const boxEl = document.getElementById("allRemoteBrowserBox");
+const hideBtn = document.getElementById("allRemoteHideBrowser");
+  const reloadBtn = document.getElementById("allRemoteReloadBtn");
+  if (reloadBtn) reloadBtn.addEventListener("click", function() { if (window.__lastRemoteUrl) window.loadRemoteInBrowser(window.__lastRemoteUrl); });
+
+function setFrameHeight(px) {
+const clamped = Math.max(240, Math.min(860, Number(px) || 480));
+if (frEl) frEl.style.height = clamped + "px";
+if (rngEl) rngEl.value = String(clamped);
+if (valEl) valEl.textContent = clamped + "px";
+}
+
+if (rngEl) {
+rngEl.addEventListener("input", function() { setFrameHeight(rngEl.value); });
+}
+
+document.querySelectorAll(".rem-h-btn").forEach(function(b) {
+b.addEventListener("click", function() {
+  setFrameHeight(b.getAttribute("data-h"));
+});
+});
+
+if (frEl) {
+    frEl.addEventListener("load", function() {
+      const aUrl = document.getElementById("allRemoteActiveUrl");
+      if (frEl.dataset.loading === "1" && aUrl) {
+        aUrl.textContent = aUrl.textContent.replace(/^Loading\s+/, "");
+        frEl.dataset.loading = "0";
+      }
+    });
+  }
+  if (hideBtn && boxEl) {
+hideBtn.addEventListener("click", function() {
+  const hidden = boxEl.style.display === "none";
+  boxEl.style.display = hidden ? "block" : "none";
+  hideBtn.textContent = hidden ? "Hide" : "Show";
+});
+}
+
+function notifyCopy(txt) {
+if (!txt) return;
+if (navigator.clipboard && navigator.clipboard.writeText) {
+  navigator.clipboard.writeText(txt).catch(function() {});
+}
+if (toastEl) {
+  toastEl.textContent = "Copied: " + txt;
+  clearTimeout(window.__allRemT);
+  window.__allRemT = setTimeout(function() { toastEl.textContent = ""; }, 1500);
+}
+}
+
+function filterRows() {
+const kw = (qEl && qEl.value ? qEl.value : "").trim().toLowerCase();
+const flt = fEl ? fEl.value : "all";
+document.querySelectorAll("#allRemoteTbody tr.all-rem-row").forEach(function(tr) {
+  const okKw = !kw || (tr.getAttribute("data-search") || "").indexOf(kw) !== -1;
+  const okF = (flt === "all") ||
+    (flt === "url" && tr.getAttribute("data-has-url") === "1") ||
+    (flt === "ssh" && tr.getAttribute("data-has-ssh") === "1");
+  tr.style.display = (okKw && okF) ? "" : "none";
+});
+}
+
+if (qEl) qEl.addEventListener("input", filterRows);
+if (fEl) fEl.addEventListener("change", filterRows);
+
+if (modalEl) {
+modalEl.addEventListener("click", function(e) {
+  if (e.target === modalEl) {
+    window.closeAllRemoteWindow();
+    return;
+  }
+  const btn = e.target.closest("button[data-act]");
+  if (!btn) return;
+  const td = btn.closest("td[data-q]");
+  if (!td) return;
+  try {
+    const d = JSON.parse(decodeURIComponent(td.getAttribute("data-q")));
+    const act = btn.getAttribute("data-act");
+    if (act === "open") window.loadRemoteInBrowser(d.url, d.title);
+    else if (act === "ssh") notifyCopy(d.ssh);
+    else if (act === "ip") notifyCopy(d.ip);
+    else if (act === "dom") notifyCopy(d.dom);
+  } catch (_) {}
+});
+}
+
+document.addEventListener("keydown", function(e) {
+if (e.key === "Escape") window.closeAllRemoteWindow();
+});
+})();
+</script>
+</body>
+</html>

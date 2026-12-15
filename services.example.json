@@ -1,0 +1,21 @@
+[
+  {
+    "id": "example-gateway",
+    "section": "network",
+    "title": "Example Gateway",
+    "ip": "192.0.2.1",
+    "url": "http://192.0.2.1/",
+    "ssh": "admin@192.0.2.1",
+    "icon": "mikrotik",
+    "desc": "Sample network gateway entry",
+    "zabbix_itemid": "10001",
+    "zabbix_itemids": [
+      {
+        "itemid": "10001",
+        "label": "CPU utilization",
+        "color": "#22c55e",
+        "units": "%"
+      }
+    ]
+  }
+]
