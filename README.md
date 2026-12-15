@@ -27,30 +27,34 @@ A lightweight, self-hosted homelab dashboard built with Flask and Gunicorn, desi
 ## Quick Start
 
 1. Clone the repository and enter the directory:
-Bash
 
-git clone [https://github.com/enricagra/diy-dashboard.git](https://github.com/enricagra/diy-dashboard.git)
-cd diy-dashboard
+   **Bash**
+
+   `git clone https://github.com/enricagra/diy-dashboard.git`  
+   `cd diy-dashboard`
 
 2. Create and activate a virtual environment, then install dependencies:
-Bash
 
-python3 -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
+   **Bash**
+
+   `python3 -m venv venv`  
+   `source venv/bin/activate`  
+   `pip install -r requirements.txt`
 
 3. Create your local environment and service configuration files from the provided templates so your personal endpoints and definitions stay separated from tracked files:
-Bash
 
-cp .env.example .env
-cp services.example.json services.json
+   **Bash**
+
+   `cp .env.example .env`  
+   `cp services.example.json services.json`
 
 4. Edit `.env` and `services.json` with your own endpoints, tokens, `.internal` domains, and homelab services, and optionally run the Zabbix helper scripts to map item IDs. Do not commit `.env` or `services.json` with real credentials or private network details.
 
 5. Run with Gunicorn bound to a local interface (ideal behind a reverse proxy or local tunnel):
-Bash
 
-gunicorn -w 2 -b 127.0.0.1:5000 --timeout 15 app:app
+   **Bash**
+
+   `gunicorn -w 2 -b 127.0.0.1:5000 --timeout 15 app:app`
 
 6. For persistent background execution on Linux, wrap the Gunicorn command in a `systemd` service unit pointing to your project path and virtual environment so it starts automatically on boot and recovers cleanly if restarted.
 
