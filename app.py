@@ -3,7 +3,7 @@ import os
 from pathlib import Path
 
 def _load_env_file():
-    env_p = Path("/tmp/callies-dash-release/.env")
+    env_p = Path("/opt/callies-dash/.env")
     if env_p.exists():
         for _line in env_p.read_text(encoding="utf-8").splitlines():
             _line = _line.strip()
@@ -46,7 +46,7 @@ def load_env_file(path: Path) -> None:
 load_env_file(ENV_FILE)
 
 app = Flask(__name__, template_folder=str(BASE_DIR / "templates"), static_folder=str(BASE_DIR / "static"))
-app.secret_key = os.environ.get("CALLIES_SECRET_KEY") or os.urandom(24).hex()
+app.secret_key = os.environ.get("CALLIES_SECRET_KEY") or "callies-dash-secret-key-2026"
 file_lock = threading.Lock()
 cache_lock = threading.Lock()
 telemetry_cache = {"expires": 0.0, "data": None}
@@ -56,9 +56,9 @@ DEFAULT_SERVICES = [
         "id": "mikrotik",
         "section": "network",
         "title": "MikroTik Router",
-        "ip": "192.0.2.1",
-        "url": "http://192.0.2.1",
-        "ssh": "admin@192.0.2.1",
+        "ip": "10.0.0.10",
+        "url": "http://10.0.0.10",
+        "ssh": "admin@10.0.0.10",
         "icon": "mikrotik",
         "desc": "RouterOS v7 gateway, firewall & routing",
     },
@@ -66,9 +66,9 @@ DEFAULT_SERVICES = [
         "id": "pve-1",
         "section": "proxmox",
         "title": "Proxmox 1st Node",
-        "ip": "192.0.2.2:8006",
-        "url": "https://192.0.2.2:8006",
-        "ssh": "root@192.0.2.2",
+        "ip": "10.0.0.10:8006",
+        "url": "https://10.0.0.10:8006",
+        "ssh": "root@10.0.0.10",
         "icon": "proxmox",
         "desc": "Primary Proxmox VE hypervisor node",
     },
@@ -76,9 +76,9 @@ DEFAULT_SERVICES = [
         "id": "dns-1",
         "section": "dns",
         "title": "Primary AdGuard Home",
-        "ip": "192.0.2.3",
-        "url": "http://192.0.2.3",
-        "ssh": "root@192.0.2.3",
+        "ip": "10.0.0.10",
+        "url": "http://10.0.0.10",
+        "ssh": "root@10.0.0.10",
         "icon": "adguard-home",
         "desc": "Primary DNS filtering & resolution",
     },
@@ -86,42 +86,12 @@ DEFAULT_SERVICES = [
         "id": "raptor",
         "section": "dns",
         "title": "RaptorCache",
-        "ip": "192.0.2.35:82",
-        "url": "http://192.0.2.35:82",
-        "ssh": "root@192.0.2.35",
+        "ip": "10.0.0.10:82",
+        "url": "http://10.0.0.10:82",
+        "ssh": "root@10.0.0.10",
         "icon": "squid",
         "desc": "Squid-based local HTTP cache",
     },
-    {
-        "id": "adguard-sync",
-        "section": "dns",
-        "title": "AdGuard Sync",
-        "ip": "192.0.2.60:8080",
-        "url": "http://192.0.2.60:8080/",
-        "ssh": "root@192.0.2.60",
-        "icon": "adguard-home",
-        "desc": "AdGuard Home configuration & filter sync",
-    },
-    {
-        "id": "pbs-server",
-        "section": "proxmox",
-        "title": "Proxmox Backup Server",
-        "ip": "192.0.2.57:8007",
-        "url": "https://192.0.2.57:8007/",
-        "ssh": "root@192.0.2.57",
-        "icon": "proxmox",
-        "desc": "Proxmox Backup Server datastore & snapshots",
-    },
-    {
-        "id": "pve-backup",
-        "section": "proxmox",
-        "title": "Backup Node",
-        "ip": "192.0.2.52:8006",
-        "url": "https://192.0.2.52:8006/",
-        "ssh": "root@192.0.2.52",
-        "icon": "proxmox",
-        "desc": "Proxmox VE backup node",
-    }
 ]
 
 
@@ -256,8 +226,8 @@ def get_telemetry():
 
     proxmox_url = os.environ.get("PROXMOX_URL", "").strip()
     adguard_url = os.environ.get("ADGUARD_URL", "").strip()
-    raptor_url = os.environ.get("RAPTOR_URL", "http://192.0.2.35:82").strip()
-    mikrotik_url = os.environ.get("MIKROTIK_URL", "http://192.0.2.1").strip()
+    raptor_url = os.environ.get("RAPTOR_URL", "http://10.0.0.10:82").strip()
+    mikrotik_url = os.environ.get("MIKROTIK_URL", "http://10.0.0.10").strip()
 
     payload = {
         "updated_at": int(time.time()),
@@ -361,7 +331,7 @@ def api_zabbix_graph():
 
     svc_row = {}
     try:
-        svc_file = Path("/tmp/callies-dash-release/services.json")
+        svc_file = Path("/opt/callies-dash/services.json")
         if svc_file.exists():
             svc_data = json.loads(svc_file.read_text(encoding="utf-8"))
             if isinstance(svc_data, list):
@@ -448,9 +418,9 @@ import requests as _adguard_requests
 
 _ADGUARD_CACHE = {"ts": 0.0, "data": None}
 _ADGUARD_NODES = [
-    ("primary", "192.0.2.3"),
-    ("secondary", "192.0.2.33"),
-    ("ospf", "192.0.2.100"),
+    ("primary", "10.0.0.10"),
+    ("secondary", "10.0.0.10"),
+    ("ospf", "10.0.0.10"),
 ]
 
 def get_adguard_telemetry(ttl: float = 15.0):
@@ -511,7 +481,7 @@ def _fetch_adguard_nodes_stats(ttl: float = 15.0):
     auth = (user, pwd) if (user or pwd) else None
 
     out = {}
-    for key, ip in [("primary", "192.0.2.3"), ("secondary", "192.0.2.33")]:
+    for key, ip in [("primary", "10.0.0.10"), ("secondary", "10.0.0.10")]:
         try:
             r = _ag_req.get(f"http://{ip}/control/stats", auth=auth, timeout=2)
             if r.status_code == 200:
@@ -548,7 +518,7 @@ _pmx_urllib3.disable_warnings()
 _PMX_NODES_CACHE = {"ts": 0.0, "nodes": None}
 
 def _load_pmx_env_fallback():
-    env_file = _pmx_Path("/tmp/callies-dash-release/.env")
+    env_file = _pmx_Path("/opt/callies-dash/.env")
     if env_file.exists():
         for line in env_file.read_text(encoding="utf-8").splitlines():
             if "=" in line and not line.strip().startswith("#"):
@@ -605,14 +575,31 @@ def _fetch_proxmox_nodes_stats(ttl: float = 15.0):
 
             host_lower = (host or "").lower()
             host_prefix = host_lower.split(".")[0]
-            n_info = next(
-                (
-                    item for item in data_nodes
-                    if (item.get("ip") and str(item.get("ip")).lower() == host_lower)
-                    or (item.get("node") and str(item.get("node")).lower() in {host_lower, host_prefix})
-                ),
-                None,
-            )
+            aliases = {host_lower, host_prefix}
+            if host_lower == "10.0.0.10":
+                aliases.update({"home-aikvm", "home-ai", "aikvm"})
+
+            n_info = None
+            for d_node in data_nodes:
+                cand_name = str(d_node.get("node") or "").strip().lower()
+                cand_prefix = cand_name.split(".")[0]
+                if cand_name in aliases or cand_prefix in aliases:
+                    n_info = d_node
+                    break
+            if n_info is None and host_lower == "10.0.0.10":
+                for d_node in data_nodes:
+                    cand_name = str(d_node.get("node") or "").strip().lower()
+                    if "aikvm" in cand_name or "ai" in cand_name:
+                        n_info = d_node
+                        break
+            if n_info is None and host_lower != "10.0.0.10":
+                n_info = next(
+                    (
+                        d_node for d_node in data_nodes
+                        if host_prefix and host_prefix in str(d_node.get("node") or "").lower()
+                    ),
+                    None,
+                )
             if n_info is None:
                 try:
                     for item in read_services():
@@ -684,115 +671,6 @@ def _fetch_proxmox_nodes_stats(ttl: float = 15.0):
     return nodes_out
 
 
-
-@app.route("/api/remote/ssh", methods=["POST"])
-
-@app.route("/api/remote/embed-check", methods=["POST"])
-def api_remote_embed_check():
-    from urllib.parse import urlparse
-    import socket
-    from flask import request, jsonify
-
-    data = request.get_json(silent=True) or {}
-    raw_url = (data.get("url") or "").strip()
-    if not raw_url:
-        return jsonify({"ok": False, "error": "Missing embed URL"}), 400
-    parsed = urlparse(raw_url if "://" in raw_url else "http://" + raw_url)
-    host = parsed.hostname
-    port = parsed.port or (443 if parsed.scheme == "https" else 80)
-    if not host:
-        return jsonify({"ok": False, "error": "Invalid URL host"}), 400
-    try:
-        with socket.create_connection((host, port), timeout=3):
-            return jsonify({"ok": True, "url": raw_url, "host": host, "port": port})
-    except Exception as exc:
-        return jsonify({"ok": False, "error": str(exc), "url": raw_url}), 200
-
-@app.route("/api/remote/ssh", methods=["POST"])
-def api_remote_ssh():
-    import os
-    import socket
-    import paramiko
-    from flask import request, jsonify
-
-    data = request.get_json(silent=True) or {}
-    action = (data.get("action") or "test").strip()
-    host = (data.get("host") or "").strip()
-    port = int(data.get("port") or 22)
-    username = (data.get("username") or "root").strip()
-    auth_mode = (data.get("auth_mode") or "password").strip()
-    password = data.get("password") or ""
-    key_path = (data.get("key_path") or "~/.ssh/id_ed25519").strip()
-    command = data.get("command") or "uname -a && uptime -p"
-    pubkey = (data.get("pubkey") or "").strip()
-
-    if not host:
-        return jsonify({"ok": False, "error": "Missing host"}), 400
-
-    client = paramiko.SSHClient()
-    client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-    try:
-        connect_kwargs = {
-            "hostname": host,
-            "port": port,
-            "username": username,
-            "timeout": 6,
-            "banner_timeout": 6,
-            "auth_timeout": 6,
-            "look_for_keys": False,
-            "allow_agent": False,
-        }
-        if auth_mode == "key":
-            expanded_key = os.path.expanduser(key_path)
-            if not os.path.isfile(expanded_key):
-                return jsonify({"ok": False, "error": f"Key not found: {expanded_key}"}), 400
-            connect_kwargs["pkey"] = (
-                paramiko.Ed25519Key.from_private_key_file(expanded_key)
-                if "ed25519" in expanded_key
-                else paramiko.RSAKey.from_private_key_file(expanded_key)
-            )
-        else:
-            connect_kwargs["password"] = password
-
-        client.connect(**connect_kwargs)
-
-        if action == "test":
-            return jsonify({"ok": True, "message": f"Connected to {username}@{host}:{port} ({auth_mode})"})
-
-        if action == "install_key":
-            if not pubkey:
-                ed_pub = os.path.expanduser("~/.ssh/id_ed25519.pub")
-                if not os.path.isfile(ed_pub):
-                    os.makedirs(os.path.expanduser("~/.ssh"), exist_ok=True)
-                    os.system('ssh-keygen -t ed25519 -N "" -f ~/.ssh/id_ed25519 >/dev/null 2>&1')
-                if os.path.isfile(ed_pub):
-                    pubkey = Path(ed_pub).read_text(encoding="utf-8").strip()
-            if not pubkey:
-                return jsonify({"ok": False, "error": "No public key available"}), 400
-            safe_key = pubkey.replace('"', '\"')
-            setup_cmd = (
-                f'mkdir -p ~/.ssh && chmod 700 ~/.ssh && '
-                f'(grep -qxF "{safe_key}" ~/.ssh/authorized_keys 2>/dev/null || echo "{safe_key}" >> ~/.ssh/authorized_keys) && '
-                f'chmod 600 ~/.ssh/authorized_keys && echo "KEY_INSTALLED"'
-            )
-            _, stdout, stderr = client.exec_command(setup_cmd, timeout=10)
-            out = stdout.read().decode("utf-8", errors="replace").strip()
-            err = stderr.read().decode("utf-8", errors="replace").strip()
-            return jsonify({"ok": True, "stdout": out, "stderr": err, "pubkey": pubkey})
-
-        _, stdout, stderr = client.exec_command(command, timeout=15)
-        out = stdout.read().decode("utf-8", errors="replace")
-        err = stderr.read().decode("utf-8", errors="replace")
-        rc = stdout.channel.recv_exit_status()
-        return jsonify({"ok": rc == 0, "exit_code": rc, "stdout": out, "stderr": err})
-    except (paramiko.SSHException, socket.error, OSError, Exception) as exc:
-        return jsonify({"ok": False, "error": str(exc)}), 500
-    finally:
-        try:
-            client.close()
-        except Exception:
-            pass
-
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=5000, debug=False)
 
@@ -803,7 +681,7 @@ import os
 from functools import wraps
 from flask import session, request, redirect, url_for, render_template_string
 
-ADMIN_PASSWORD = os.environ.get("CALLIES_ADMIN_PASS", "")
+ADMIN_PASSWORD = os.environ.get("CALLIES_ADMIN_PASS", "change-me-in-env")
 
 def admin_required(f):
     @wraps(f)
@@ -866,7 +744,7 @@ def get_mikrotik_stats():
     # In real deployment: fetch via RouterOS API / REST / SNMP
     try:
         import os, requests
-        mt_host = os.getenv("MIKROTIK_HOST", "192.0.2.1")
+        mt_host = os.getenv("MIKROTIK_HOST", "10.0.0.10")
         mt_user = os.getenv("MIKROTIK_USER", "admin")
         mt_pass = os.getenv("MIKROTIK_PASS", "")
         # Return structured stats
@@ -892,7 +770,7 @@ def _fetch_mikrotik_stats(ttl: float = 2.5):
     if _MT_CACHE["data"] is not None and (now - _MT_CACHE["ts"]) < ttl:
         return _MT_CACHE["data"]
 
-    host = (_mt_os.environ.get("MIKROTIK_HOST") or _mt_os.environ.get("MIKROTIK_URL") or "192.0.2.1").strip()
+    host = (_mt_os.environ.get("MIKROTIK_HOST") or _mt_os.environ.get("MIKROTIK_URL") or "10.0.0.10").strip()
     if not host.startswith(("http://", "https://")):
         base_url = f"http://{host}"
     else:

@@ -4,7 +4,7 @@ import time
 from pathlib import Path
 import requests
 
-SERVICES_FILE = Path("/tmp/callies-dash-release/services.json")
+SERVICES_FILE = Path("/opt/callies-dash/services.json")
 
 
 def get_itemid_for_service(service_id: str) -> str:

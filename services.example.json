@@ -1,21 +1,70 @@
-[
-  {
-    "id": "example-gateway",
-    "section": "network",
-    "title": "Example Gateway",
-    "ip": "192.0.2.1",
-    "url": "http://192.0.2.1/",
-    "ssh": "admin@192.0.2.1",
-    "icon": "mikrotik",
-    "desc": "Sample network gateway entry",
-    "zabbix_itemid": "10001",
-    "zabbix_itemids": [
-      {
-        "itemid": "10001",
-        "label": "CPU utilization",
-        "color": "#22c55e",
-        "units": "%"
-      }
-    ]
-  }
-]
+{
+  "items": [
+    {
+      "id": "mikrotik-router",
+      "title": "MikroTik Router",
+      "section": "network",
+      "ip": "10.0.0.11",
+      "domain": "service-1.home.arpa",
+      "url": "https://service-1.home.arpa",
+      "ssh": "admin@10.0.0.11",
+      "icon": "mikrotik",
+      "desc": "MikroTik RouterOS Gateway"
+    },
+    {
+      "id": "tplink-device",
+      "title": "TP-Link Device",
+      "section": "network",
+      "ip": "10.0.0.12",
+      "domain": "service-2.home.arpa",
+      "url": "https://service-2.home.arpa",
+      "ssh": "admin@10.0.0.12",
+      "icon": "tp-link",
+      "desc": "TP-Link Network Equipment"
+    },
+    {
+      "id": "ibgp-routing",
+      "title": "iBGP Routing",
+      "section": "network",
+      "ip": "10.0.0.13",
+      "domain": "service-3.home.arpa",
+      "url": "https://service-3.home.arpa",
+      "ssh": "admin@10.0.0.13",
+      "icon": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQWKD6_ERjLDPtIEo51PHv-L7cUSq2VbskwlJC7NtK0cUMgwEBSx-rVMBI&s=10",
+      "desc": "iBGP Routing & Peering Dashboard"
+    },
+    {
+      "id": "pve-node1",
+      "title": "1st Node",
+      "section": "proxmox",
+      "ip": "10.0.0.14",
+      "domain": "service-4.home.arpa",
+      "url": "https://service-4.home.arpa",
+      "ssh": "admin@10.0.0.14",
+      "icon": "proxmox",
+      "desc": "Proxmox Primary Node"
+    },
+    {
+      "id": "pve-node2",
+      "title": "2nd Node",
+      "section": "proxmox",
+      "ip": "10.0.0.15",
+      "domain": "service-5.home.arpa",
+      "url": "https://service-5.home.arpa",
+      "ssh": "admin@10.0.0.15",
+      "icon": "proxmox",
+      "desc": "Proxmox Secondary Node"
+    },
+    {
+      "id": "pve-quorum",
+      "title": "Quorum Node",
+      "section": "proxmox",
+      "ip": "10.0.0.16",
+      "domain": "service-6.home.arpa",
+      "url": "https://service-6.home.arpa",
+      "ssh": "admin@10.0.0.16",
+      "icon": "proxmox",
+      "desc": "Proxmox Quorum / Vote Node"
+    }
+  ]
+}

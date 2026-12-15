@@ -1,8 +1,6 @@
-__pycache__/
-*.py[cod]
-venv/
-.venv/
 .env
 services.json
-*.bak
+*.bak*
+__pycache__/
+venv/
 .DS_Store

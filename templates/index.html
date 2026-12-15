@@ -712,15 +712,15 @@ input[type="search"]:focus {
         </div>
         <div class="form-row">
           <label>IP / Host</label>
-          <input id="fIp" placeholder="e.g. 192.0.2.2:8006" />
+          <input id="fIp" placeholder="e.g. 10.0.0.10:8006" />
         </div>
         <div class="form-row">
           <label>Web URL</label>
-          <input id="fUrl" placeholder="e.g. https://192.0.2.2:8006" />
+          <input id="fUrl" placeholder="e.g. https://10.0.0.10:8006" />
         </div>
         <div class="form-row">
           <label>SSH Target (ssh://user@host)</label>
-          <input id="fSsh" placeholder="e.g. root@192.0.2.2" />
+          <input id="fSsh" placeholder="e.g. root@10.0.0.10" />
         </div>
         <div class="form-row">
           <label>Official Icon Slug or URL</label>
@@ -766,7 +766,6 @@ input[type="search"]:focus {
     ];
 
     let items = [];
-    window.items = items;
     let activeSection = "all";
     let searchQuery = "";
 
@@ -788,6 +787,7 @@ input[type="search"]:focus {
       const res = await fetch("/api/services");
       const data = await res.json();
       items = Array.isArray(data.items) ? data.items : [];
+      window.__CALLIES_ITEMS__ = items;
       render();
     }
 
@@ -842,11 +842,10 @@ input[type="search"]:focus {
 
       const visibleSections = SECTIONS.filter(s => activeSection === "all" || s.id === activeSection);
       const html = visibleSections.map(sec => {
-        window.__CALLIES_ITEMS__ = items;
         const secItems = items.filter(it => {
           if (it.section !== sec.id) return false;
           if (!q) return true;
-          return [it.title, it.domain, it.ip, it.desc, sec.name].some(v => (v || "").toLowerCase().includes(q));
+          return [it.title, it.ip, it.desc, sec.name].some(v => (v || "").toLowerCase().includes(q));
         });
         if (!secItems.length) return "";
 
@@ -872,7 +871,7 @@ input[type="search"]:focus {
                           </h3>
                           <span class="svc-live-badge" data-svc-id="${it.id || ""}" style="display:none !important;font-size:11px;padding:2px 7px;border-radius:999px;border:1px solid #334155;color:#94a3b8;white-space:nowrap;"></span>
                         </div>
-                        <div class="meta">${it.domain || it.ip || "No IP set"}</div>
+                        <div class="meta">${it.ip || "No IP set"}</div>
                       </div>
                     </div>
                     <p class="desc">${it.desc || ""}</p>
@@ -880,7 +879,7 @@ input[type="search"]:focus {
                       ${it.url ? `<a class="btn-sm" href="${it.url}" target="_blank" rel="noopener">Web UI</a>` : ""}
                       ${sshHref ? `<a class="btn-sm" href="${sshHref}">SSH</a>` : ""}
                       ${(it.zabbix_itemid || (Array.isArray(it.zabbix_itemids) && it.zabbix_itemids.length) || (it.zabbix_interfaces && Object.keys(it.zabbix_interfaces).length)) ? `` : ""}
-<button class="btn-sm" onclick="copyText('${it.url || it.ssh || it.ip || it.title}')">Copy</button>
+                      <button class="btn-sm" onclick="copyText('${it.url || it.ssh || it.ip || it.title}')">Copy</button>
                       ${window.IS_ADMIN ? `<button class="btn-sm" onclick="openEdit('${it.id}')">Edit</button>` : ''}
                       ${window.IS_ADMIN ? `<button class="btn-sm" onclick="deleteItem('${it.id}')">Delete</button>` : ''}
                     </div>
@@ -1237,7 +1236,7 @@ async function openGraph(id, selectedIface = "", selectedHours = 6) {
 
       if (statusEl) statusEl.textContent = `Fetching (${hours}h)...`;
 
-      const candidates = [{"id": "mikrotik-router", "title": "MikroTik Router", "ip": "192.0.2.1"}, {"id": "tplink-device", "title": "TP-Link Device", "ip": "192.0.2.200"}, {"id": "ibgp-routing", "title": "iBGP Routing", "ip": "192.0.2.50:5000"}, {"id": "pve-node1", "title": "1st Node", "ip": "192.0.2.2:8006"}, {"id": "pve-node2", "title": "2nd Node", "ip": "192.0.2.32:8006"}, {"id": "pve-quorum", "title": "Quorum Node", "ip": "192.0.2.42:8006"}, {"id": "pve-ai", "title": "AI Node", "ip": "192.0.2.21:8006"}, {"id": "dns-primary", "title": "Primary DNS", "ip": "192.0.2.3"}, {"id": "dns-secondary", "title": "Secondary DNS", "ip": "192.0.2.33"}, {"id": "raptorcache", "title": "RaptorCache", "ip": "192.0.2.35:82"}, {"id": "openmediavault", "title": "OpenMediaVault", "ip": "198.51.100.10"}, {"id": "ansible-semaphore", "title": "Ansible Semaphore", "ip": "192.0.2.44"}, {"id": "n8n-infra", "title": "n8n Infra", "ip": "192.0.2.7:5678"}, {"id": "n8n-gpu", "title": "n8n AI GPU Stabilizer", "ip": "192.0.2.10:5678"}, {"id": "wazuh-manager", "title": "Wazuh Manager", "ip": "192.0.2.6:8080"}, {"id": "suricata-lite", "title": "Suricata Lite", "ip": "192.0.2.5"}, {"id": "crowdsec", "title": "CrowdSec", "ip": "192.0.2.8"}, {"id": "zabbix-monitoring", "title": "Zabbix Monitoring", "ip": "192.0.2.43"}, {"id": "rsyslog", "title": "Rsyslog", "ip": "192.0.2.25:5000"}];
+      const candidates = [{"id": "mikrotik-router", "title": "MikroTik Router", "ip": "10.0.0.10"}, {"id": "tplink-device", "title": "TP-Link Device", "ip": "10.0.0.10"}, {"id": "ibgp-routing", "title": "iBGP Routing", "ip": "10.0.0.10:5000"}, {"id": "pve-node1", "title": "1st Node", "ip": "10.0.0.10:8006"}, {"id": "pve-node2", "title": "2nd Node", "ip": "10.0.0.10:8006"}, {"id": "pve-quorum", "title": "Quorum Node", "ip": "10.0.0.10:8006"}, {"id": "pve-ai", "title": "AI Node", "ip": "10.0.0.10:8006"}, {"id": "dns-primary", "title": "Primary DNS", "ip": "10.0.0.10"}, {"id": "dns-secondary", "title": "Secondary DNS", "ip": "10.0.0.10"}, {"id": "raptorcache", "title": "RaptorCache", "ip": "10.0.0.10:82"}, {"id": "openmediavault", "title": "OpenMediaVault", "ip": "172.17.0.2"}, {"id": "ansible-semaphore", "title": "Ansible Semaphore", "ip": "10.0.0.10"}, {"id": "n8n-infra", "title": "n8n Infra", "ip": "10.0.0.10:5678"}, {"id": "n8n-gpu", "title": "n8n AI GPU Stabilizer", "ip": "10.0.0.10:5678"}, {"id": "wazuh-manager", "title": "Wazuh Manager", "ip": "10.0.0.10:8080"}, {"id": "suricata-lite", "title": "Suricata Lite", "ip": "10.0.0.10"}, {"id": "crowdsec", "title": "CrowdSec", "ip": "10.0.0.10"}, {"id": "zabbix-monitoring", "title": "Zabbix Monitoring", "ip": "10.0.0.10"}, {"id": "rsyslog", "title": "Rsyslog", "ip": "10.0.0.10:5000"}];
 const cards = [];
       const toDraw = [];
 
@@ -1374,7 +1373,7 @@ const cards = [];
 
 <script>
 (function() {
-  const ZBX_CARDS = [{"id": "mikrotik-router", "title": "MikroTik Router", "ip": "192.0.2.1"}, {"id": "tplink-device", "title": "TP-Link Device", "ip": "192.0.2.200"}, {"id": "ibgp-routing", "title": "iBGP Routing", "ip": "192.0.2.50:5000"}, {"id": "pve-node1", "title": "1st Node", "ip": "192.0.2.2:8006"}, {"id": "pve-node2", "title": "2nd Node", "ip": "192.0.2.32:8006"}, {"id": "pve-quorum", "title": "Quorum Node", "ip": "192.0.2.42:8006"}, {"id": "pve-ai", "title": "AI Node", "ip": "192.0.2.21:8006"}, {"id": "dns-primary", "title": "Primary DNS", "ip": "192.0.2.3"}, {"id": "dns-secondary", "title": "Secondary DNS", "ip": "192.0.2.33"}, {"id": "raptorcache", "title": "RaptorCache", "ip": "192.0.2.35:82"}, {"id": "openmediavault", "title": "OpenMediaVault", "ip": "198.51.100.10"}, {"id": "ansible-semaphore", "title": "Ansible Semaphore", "ip": "192.0.2.44"}, {"id": "n8n-infra", "title": "n8n Infra", "ip": "192.0.2.7:5678"}, {"id": "n8n-gpu", "title": "n8n AI GPU Stabilizer", "ip": "192.0.2.10:5678"}, {"id": "wazuh-manager", "title": "Wazuh Manager", "ip": "192.0.2.6:8080"}, {"id": "suricata-lite", "title": "Suricata Lite", "ip": "192.0.2.5"}, {"id": "crowdsec", "title": "CrowdSec", "ip": "192.0.2.8"}, {"id": "zabbix-monitoring", "title": "Zabbix Monitoring", "ip": "192.0.2.43"}, {"id": "rsyslog", "title": "Rsyslog", "ip": "192.0.2.25:5000"}];
+  const ZBX_CARDS = [{"id": "mikrotik-router", "title": "MikroTik Router", "ip": "10.0.0.10"}, {"id": "tplink-device", "title": "TP-Link Device", "ip": "10.0.0.10"}, {"id": "ibgp-routing", "title": "iBGP Routing", "ip": "10.0.0.10:5000"}, {"id": "pve-node1", "title": "1st Node", "ip": "10.0.0.10:8006"}, {"id": "pve-node2", "title": "2nd Node", "ip": "10.0.0.10:8006"}, {"id": "pve-quorum", "title": "Quorum Node", "ip": "10.0.0.10:8006"}, {"id": "pve-ai", "title": "AI Node", "ip": "10.0.0.10:8006"}, {"id": "dns-primary", "title": "Primary DNS", "ip": "10.0.0.10"}, {"id": "dns-secondary", "title": "Secondary DNS", "ip": "10.0.0.10"}, {"id": "raptorcache", "title": "RaptorCache", "ip": "10.0.0.10:82"}, {"id": "openmediavault", "title": "OpenMediaVault", "ip": "172.17.0.2"}, {"id": "ansible-semaphore", "title": "Ansible Semaphore", "ip": "10.0.0.10"}, {"id": "n8n-infra", "title": "n8n Infra", "ip": "10.0.0.10:5678"}, {"id": "n8n-gpu", "title": "n8n AI GPU Stabilizer", "ip": "10.0.0.10:5678"}, {"id": "wazuh-manager", "title": "Wazuh Manager", "ip": "10.0.0.10:8080"}, {"id": "suricata-lite", "title": "Suricata Lite", "ip": "10.0.0.10"}, {"id": "crowdsec", "title": "CrowdSec", "ip": "10.0.0.10"}, {"id": "zabbix-monitoring", "title": "Zabbix Monitoring", "ip": "10.0.0.10"}, {"id": "rsyslog", "title": "Rsyslog", "ip": "10.0.0.10:5000"}];
   const PALETTE = ["#10b981", "#f43f5e", "#38bdf8", "#f59e0b", "#a855f7", "#2dd4bf"];
   let liveTimer = null;
   const chartStates = new Map();
@@ -1392,19 +1391,17 @@ const cards = [];
     btn.onmouseenter = () => { btn.style.borderColor = "#38bdf8"; };
     btn.onmouseleave = () => { btn.style.borderColor = "#1e293b"; };
     btn.onclick = () => openZbxSepWindow();
-    const rBtn = document.createElement("button");
-    rBtn.id = "allRemoteHeaderBtn";
-    rBtn.type = "button";
-    rBtn.innerHTML = `<span style="display:inline-block;width:7px;height:7px;border-radius:999px;background:#38bdf8;margin-right:7px;"></span>Remote`;
-    rBtn.style.cssText = btn.style.cssText;
-    rBtn.onmouseenter = () => { rBtn.style.borderColor = "#38bdf8"; };
-    rBtn.onmouseleave = () => { rBtn.style.borderColor = "#1e293b"; };
-    rBtn.onclick = () =>  else if (refBtn && refBtn.parentElement) {
+
+    const refBtn = document.getElementById("refreshTelBtn") || Array.from(document.querySelectorAll("button")).find(
+      el => (el.textContent || "").trim().includes("Refresh Telemetry")
+    );
+    if (addBtn && addBtn.parentElement) {
+      addBtn.insertAdjacentElement("afterend", btn);
+    } else if (refBtn && refBtn.parentElement) {
       refBtn.insertAdjacentElement("afterend", btn);
-      btn.insertAdjacentElement("afterend", rBtn);
     } else {
       const topControls = document.querySelector(".controls");
-      if (topControls) { topControls.appendChild(btn); topControls.appendChild(rBtn); }
+      if (topControls) topControls.appendChild(btn);
     }
   }
 
@@ -2733,60 +2730,84 @@ function drawInteractiveChart(cid, hoverIdx = null) {
   const portPathRegex = /(?:^|\s):\d{2,5}(?:\/[^\s)]*)?/g;
 
   function cardSlug(card) {
-const titleEl = card.querySelector("h1, h2, h3, h4, .title, [class*'title'], strong");
-const raw = (titleEl ? titleEl.textContent : "service") || "service";
-const slug = raw.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-const adguardMap = {
-  "mikrotik-router": "home-router.example.local",
-  "tp-link-device": "home-switch.example.local",
-  "ibgp-routing": "home-ibgp.example.local",
-  "1st-node": "primary-node.example.local",
-  "2nd-node": "secondary-node.example.local",
-  "quorum-node": "quorum-node.example.local",
-  "ai-node": "home-aikvm.example.local",
-  "proxmox-backup-server": "home-backup.example.local",
-  "backup-node": "backup-node.example.local",
-  "primary-dns": "home-primary.example.local",
-  "secondary-dns": "home-secondary.example.local",
-  "raptorcache": "home-cache.example.local",
-  "frr-status-for-primary-dns": "home-primary.example.local",
-  "frr-status-for-secondary-dns": "home-secondary.example.local",
-  "adguard-sync": "home-dnssync.example.local",
-  "openmediavault": "home-storage.example.local",
-  "portainer": "home-storage.example.local",
-  "filebrowser": "home-storage.example.local",
-  "jellyfin-media-server": "home-storage.example.local",
-  "immich-server": "home-storage.example.local",
-  "qbittorrent": "home-storage.example.local",
-  "aria2": "home-storage.example.local",
-  "ansible-semaphore": "home-iac.example.local",
-  "open-webui": "home-chatai.example.local",
-  "n8n-infra": "home-n8n.example.local",
-  "n8n-ai-gpu-stabilizer": "home-aimanager.example.local",
-  "ollama-check": "home-slms.example.local",
-  "ollama-gpu-temp-check": "home-aiui.example.local",
-  "wazuh-manager": "home-endpoint.example.local",
-  "suricata-lite": "home-protection.example.local",
-  "suricata-rules": "home-protection.example.local",
-  "clamav-clients": "home-antivirus.example.local",
-  "clamav-files": "home-antivirus.example.local",
-  "crowdsec": "home-guard.example.local",
-  "opencanary": "home-honeypot.example.local",
-  "meshcentral": "home-kvm.example.local",
-  "1st-server-vpro": "primary-server.example.local",
-  "2nd-server-vpro": "secondary-server.example.local",
-  "zabbix-monitoring": "home-monitor.example.local",
-  "ups-peanut": "home-ups.example.local",
-  "rsyslog": "home-syslog.example.local",
-  "home-dashboard": "home-dashboard.example.local"
-};
-return adguardMap[slug] || ((slug || "service") + ".example.local");
-}}
+    const titleEl = card.querySelector("h1, h2, h3, h4, .title, .card-title, [class*='title'], strong");
+    const raw = (titleEl ? titleEl.textContent : "service") || "service";
+    const slug = raw.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    return (slug || "service") + ".internal";
+  }
+
+  function getConfiguredDomain(card) {
+    const titleEl = card.querySelector("h1, h2, h3, h4, .title, .card-title, [class*='title'], strong");
+    const titleText = ((titleEl ? titleEl.textContent : "") || "").replace(/\s+/g, " ").trim().toLowerCase();
+    const list = Array.isArray(window.__CALLIES_ITEMS__) ? window.__CALLIES_ITEMS__ : [];
+    const match = list.find(it => it && ((it.title || "").replace(/\s+/g, " ").trim().toLowerCase() === titleText) && it.domain);
+    return match ? String(match.domain).trim() : "";
+  }
+
+  function syncConfiguredMeta(card, configuredDomain) {
+    if (!configuredDomain) return false;
+    const metaEl = card.querySelector(".meta");
+    if (!metaEl) return false;
+    const current = (metaEl.textContent || "").trim();
+    if (current !== configuredDomain) {
+      metaEl.textContent = configuredDomain;
+    }
+    return true;
+  }
+
+  function maskCardAddresses() {
+    const cards = document.querySelectorAll(".card, .service-card, [class*='card']");
+    cards.forEach(card => {
+      if (card.closest(".noc-zbx-card-even")) return;
+      const configuredDomain = getConfiguredDomain(card);
+      if (syncConfiguredMeta(card, configuredDomain)) return;
+
+      const internalHost = cardSlug(card);
+      const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
+      const textNodes = [];
+      let n;
+      while ((n = walker.nextNode())) {
+        if (!n.nodeValue) continue;
+        const hasIp = ipPortRegex.test(n.nodeValue);
+        ipPortRegex.lastIndex = 0;
+        const hasPortPath = portPathRegex.test(n.nodeValue);
+        portPathRegex.lastIndex = 0;
+        if (!hasIp && !hasPortPath) continue;
+        const parent = n.parentElement;
+        if (!parent || parent.closest("button, a")) continue;
+        textNodes.push(n);
+      }
+
+      textNodes.forEach(tn => {
+        const orig = tn.nodeValue.trim();
+        if (/^(?:\d{1,3}\.){3}\d{1,3}(?::\d{2,5})?$/.test(orig)) {
+          tn.nodeValue = internalHost;
+          return;
+        }
+        let updated = tn.nodeValue.replace(ipPortRegex, internalHost);
+        updated = updated.replace(portPathRegex, "");
+        updated = updated.replace(/\s*&\s*\s+/g, " ").replace(/\s{2,}/g, " ").trim();
+        tn.nodeValue = updated || internalHost;
+      });
+    });
+  }
+
+  let maskTimer = null;
+  function scheduleMask() {
+    clearTimeout(maskTimer);
+    maskTimer = setTimeout(maskCardAddresses, 60);
+  }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => setTimeout(maskCardAddresses, 150));
+    document.addEventListener("DOMContentLoaded", () => {
+      maskCardAddresses();
+      const target = document.getElementById("sectionsContainer") || document.body;
+      new MutationObserver(scheduleMask).observe(target, { childList: true, subtree: true });
+    });
   } else {
-    setTimeout(maskCardAddresses, 150);
+    maskCardAddresses();
+    const target = document.getElementById("sectionsContainer") || document.body;
+    new MutationObserver(scheduleMask).observe(target, { childList: true, subtree: true });
   }
 })();
 </script>
@@ -3538,36 +3559,62 @@ return adguardMap[slug] || ((slug || "service") + ".example.local");
     const fullText = (card.innerText || "").toLowerCase();
 
     if (titleText.includes("frr status")) return null;
-    if (titleText === "primary dns" || fullText.includes("primary-dns.example.local") || fullText.includes("192.0.2.3")) {
-      if (!fullText.includes("192.0.2.33")) return "primary";
+    if (titleText === "primary dns" || fullText.includes("primary-dns.internal") || fullText.includes("10.0.0.10")) {
+      if (!fullText.includes("10.0.0.10")) return "primary";
     }
-    if (titleText === "secondary dns" || fullText.includes("secondary-dns.example.local") || fullText.includes("192.0.2.33")) {
+    if (titleText === "secondary dns" || fullText.includes("secondary-dns.internal") || fullText.includes("10.0.0.10")) {
       return "secondary";
     }
     return null;
   }
 
   function resolveProxmoxIp(card, pmxNodes) {
+    if (!pmxNodes) return null;
+    const titleEl = card.querySelector("h1, h2, h3, h4, .title, .card-title");
+    const titleText = ((titleEl ? titleEl.textContent : "") || "").trim().toLowerCase();
     const fullText = (card.innerText || "").toLowerCase();
-    const entries = pmxNodes ? Object.entries(pmxNodes) : [];
-    for (const [ip, info] of entries) {
-      if (ip && fullText.includes(String(ip).toLowerCase())) return ip;
-      const nname = info && info.node_name ? String(info.node_name).toLowerCase() : "";
-      if (nname && fullText.includes(nname)) return ip;
+    const secEl = card.closest("[data-section], section");
+    const secId = ((secEl && (secEl.dataset.section || secEl.id)) || "").toLowerCase();
+
+    if (/\b(ollama|llm|n8n|open webui|webui|semaphore)\b/.test(titleText)) {
+      return null;
     }
-    for (const ip of ["192.0.2.2", "192.0.2.21", "192.0.2.32", "192.0.2.42"]) {
-      if (fullText.includes(ip)) return ip;
+    if (secId.includes("ai") || secId.includes("automation")) {
+      return null;
     }
-    if (fullText.includes("1st-node") || fullText.includes("1st node") || fullText.includes("primary-node")) return "192.0.2.2";
-    if (fullText.includes("2nd-node") || fullText.includes("2nd node") || fullText.includes("secondary-node")) return "192.0.2.32";
-    if (fullText.includes("quorum-node") || fullText.includes("quorum node")) return "192.0.2.42";
-    if (fullText.includes("ai-node") || fullText.includes("ai node") || fullText.includes("home-ai")) return "192.0.2.21";
+
+    const combined = titleText + " " + fullText;
+    if (/\b(ai node|home-aikvm|home-ai|pve-ai)\b/.test(combined)) {
+      if (pmxNodes["10.0.0.10"]) return "10.0.0.10";
+    }
+
+    const entries = Object.entries(pmxNodes);
+    for (const [key, info] of entries) {
+      const keyStr = String(key || "").trim().toLowerCase();
+      const nodeName = String((info && (info.node_name || info.node || info.name)) || "").trim().toLowerCase();
+      if (nodeName && (titleText.includes(nodeName) || fullText.includes(nodeName))) {
+        return key;
+      }
+      if (keyStr && fullText.includes(keyStr)) {
+        return key;
+      }
+    }
+
+    if (secId.includes("proxmox") || /\b(proxmox|pve|quorum|1st node|2nd node|backup node|ai node)\b/.test(combined)) {
+      const list = Array.isArray(window.__CALLIES_ITEMS__) ? window.__CALLIES_ITEMS__ : [];
+      const matchedItem = list.find(it => it && ((it.title || "").trim().toLowerCase() === titleText));
+      const baseIp = matchedItem && matchedItem.ip ? String(matchedItem.ip).split(":")[0].trim() : "";
+      if (baseIp && pmxNodes[baseIp]) {
+        return baseIp;
+      }
+    }
+
     return null;
   }
 
   function isMikrotikCard(card) {
     const txt = (card.innerText || "").toLowerCase();
-    return txt.includes("mikrotik") || txt.includes("hex r3") || txt.includes("192.0.2.1");
+    return txt.includes("mikrotik") || txt.includes("hex r3") || txt.includes("10.0.0.10");
   }
 
   function applyStats(payload) {
@@ -3674,168 +3721,5 @@ return adguardMap[slug] || ((slug || "service") + ".example.local");
 </script>
 <!-- NOC_ADGUARD_STATS_END -->
 
-
-
-
-
-
-
-
-
-
-
-
-
-<script>
-window.closeAllRemoteWindow = function() {
-const m = document.getElementById("allRemoteModal");
-const fr = document.getElementById("allRemoteFrame");
-if (fr) fr.src = "about:blank";
-if (m) m.style.display = "none";
-};
-
-
-
-window.openAllRemoteWindow = function() {
-const m = document.getElementById("allRemoteModal");
-const tbody = document.getElementById("allRemoteTbody");
-const titleEl = document.getElementById("allRemoteTitle");
-if (!m || !tbody) return;
-
-const items = Array.isArray(window.__CALLIES_ITEMS__) ? window.__CALLIES_ITEMS__ : [];
-if (titleEl) titleEl.textContent = "All Remote Access (" + items.length + ")";
-
-const esc = (v) => String(v || "").replace(/[&<>"']/g, function(c) {
-return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
-});
-
-tbody.innerHTML = items.map((it) => {
-const title = it.title || it.id || "Service";
-const ip = String(it.ip || "").split(":")[0].trim();
-const dom = String(it.domain || "").trim();
-const url = String(it.url || "").trim();
-const host = ip || dom;
-const ssh = it.ssh ? String(it.ssh).trim() : (host ? ("ssh root@" + host) : "");
-const qData = encodeURIComponent(JSON.stringify({title, ip, dom, url, ssh}));
-return (
-  '<tr class="all-rem-row" data-search="' + esc((title + " " + ip + " " + dom + " " + url + " " + ssh).toLowerCase()) +
-  '" data-has-url="' + (url ? "1" : "0") +
-  '" data-has-ssh="' + (ssh ? "1" : "0") + '">' +
-  '<td style="padding:8px 10px;border-bottom:1px solid #1e293b;vertical-align:top;font-size:12px;"><b>' + esc(title) + '</b><div style="color:#94a3b8;font-size:11px;margin-top:2px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all;">' + esc(ssh || "-") + '</div></td>' +
-  '<td style="padding:8px 10px;border-bottom:1px solid #1e293b;vertical-align:top;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;">' + esc(ip || "-") + '<div style="color:#94a3b8;font-size:11px;margin-top:2px;">' + esc(dom || "") + '</div></td>' +
-  '<td data-q="' + qData + '" style="padding:8px 10px;border-bottom:1px solid #1e293b;vertical-align:top;">' +
-  '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
-  (url ? '<button type="button" data-act="open" style="font-size:11px;padding:4px 8px;border-radius:6px;border:1px solid #0284c7;background:#0284c7;color:#fff;cursor:pointer;font-weight:600;">Browse</button>' : '') +
-  
-  (ssh ? '<button type="button" data-act="ssh" style="font-size:11px;padding:4px 8px;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#f8fafc;cursor:pointer;font-weight:600;">SSH</button>' : '') +
-  (ip ? '<button type="button" data-act="ip" style="font-size:11px;padding:4px 8px;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#f8fafc;cursor:pointer;font-weight:600;">IP</button>' : '') +
-  (dom ? '<button type="button" data-act="dom" style="font-size:11px;padding:4px 8px;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#f8fafc;cursor:pointer;font-weight:600;">.internal</button>' : '') +
-  '</div></td></tr>'
-);
-}).join("");
-
-m.style.display = "block";
-};
-
-(function bindAllRemoteEvents() {
-const qEl = document.getElementById("allRemoteQ");
-const fEl = document.getElementById("allRemoteFlt");
-const modalEl = document.getElementById("allRemoteModal");
-const toastEl = document.getElementById("allRemoteToast");
-const rngEl = document.getElementById("allRemoteHeightRange");
-const valEl = document.getElementById("allRemoteHeightVal");
-const frEl = document.getElementById("allRemoteFrame");
-const boxEl = document.getElementById("allRemoteBrowserBox");
-const hideBtn = document.getElementById("allRemoteHideBrowser");
-  const reloadBtn = document.getElementById("allRemoteReloadBtn");
-  if (reloadBtn) reloadBtn.addEventListener("click", function() { if (window.__lastRemoteUrl) window.loadRemoteInBrowser(window.__lastRemoteUrl); });
-
-function setFrameHeight(px) {
-const clamped = Math.max(240, Math.min(860, Number(px) || 480));
-if (frEl) frEl.style.height = clamped + "px";
-if (rngEl) rngEl.value = String(clamped);
-if (valEl) valEl.textContent = clamped + "px";
-}
-
-if (rngEl) {
-rngEl.addEventListener("input", function() { setFrameHeight(rngEl.value); });
-}
-
-document.querySelectorAll(".rem-h-btn").forEach(function(b) {
-b.addEventListener("click", function() {
-  setFrameHeight(b.getAttribute("data-h"));
-});
-});
-
-if (frEl) {
-    frEl.addEventListener("load", function() {
-      const aUrl = document.getElementById("allRemoteActiveUrl");
-      if (frEl.dataset.loading === "1" && aUrl) {
-        aUrl.textContent = aUrl.textContent.replace(/^Loading\s+/, "");
-        frEl.dataset.loading = "0";
-      }
-    });
-  }
-  if (hideBtn && boxEl) {
-hideBtn.addEventListener("click", function() {
-  const hidden = boxEl.style.display === "none";
-  boxEl.style.display = hidden ? "block" : "none";
-  hideBtn.textContent = hidden ? "Hide" : "Show";
-});
-}
-
-function notifyCopy(txt) {
-if (!txt) return;
-if (navigator.clipboard && navigator.clipboard.writeText) {
-  navigator.clipboard.writeText(txt).catch(function() {});
-}
-if (toastEl) {
-  toastEl.textContent = "Copied: " + txt;
-  clearTimeout(window.__allRemT);
-  window.__allRemT = setTimeout(function() { toastEl.textContent = ""; }, 1500);
-}
-}
-
-function filterRows() {
-const kw = (qEl && qEl.value ? qEl.value : "").trim().toLowerCase();
-const flt = fEl ? fEl.value : "all";
-document.querySelectorAll("#allRemoteTbody tr.all-rem-row").forEach(function(tr) {
-  const okKw = !kw || (tr.getAttribute("data-search") || "").indexOf(kw) !== -1;
-  const okF = (flt === "all") ||
-    (flt === "url" && tr.getAttribute("data-has-url") === "1") ||
-    (flt === "ssh" && tr.getAttribute("data-has-ssh") === "1");
-  tr.style.display = (okKw && okF) ? "" : "none";
-});
-}
-
-if (qEl) qEl.addEventListener("input", filterRows);
-if (fEl) fEl.addEventListener("change", filterRows);
-
-if (modalEl) {
-modalEl.addEventListener("click", function(e) {
-  if (e.target === modalEl) {
-    window.closeAllRemoteWindow();
-    return;
-  }
-  const btn = e.target.closest("button[data-act]");
-  if (!btn) return;
-  const td = btn.closest("td[data-q]");
-  if (!td) return;
-  try {
-    const d = JSON.parse(decodeURIComponent(td.getAttribute("data-q")));
-    const act = btn.getAttribute("data-act");
-    if (act === "open") window.loadRemoteInBrowser(d.url, d.title);
-    else if (act === "ssh") notifyCopy(d.ssh);
-    else if (act === "ip") notifyCopy(d.ip);
-    else if (act === "dom") notifyCopy(d.dom);
-  } catch (_) {}
-});
-}
-
-document.addEventListener("keydown", function(e) {
-if (e.key === "Escape") window.closeAllRemoteWindow();
-});
-})();
-</script>
 </body>
 </html>
